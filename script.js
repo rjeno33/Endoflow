@@ -61,6 +61,7 @@ const downtimeDisplay = document.getElementById("downtime");
 const utilisationDisplay = document.getElementById("utilisation");
 const dailyDateDisplay = document.getElementById("dailyDate");
 const listHistoryDisplay = document.getElementById("listHistory");
+const returnToCurrentListButton = document.getElementById("returnToCurrentListButton");
 
 
  // ================================
@@ -168,6 +169,8 @@ startListButton.addEventListener("click", function () {
     // Make this the current list
     allLists.push(newList);
     currentListId = newList.id;
+ viewingListId = newList.id;
+returnToCurrentListButton.hidden = true;
 
     // Reset the activity for this list
     events = newList.events;
@@ -317,11 +320,12 @@ function addActivity(description) {
 
 // DISPLAY ACTIVITY LOG
 
-function renderActivityLog() {
+
+function renderActivityLog(listEvents = events, allowEditing = true) {
 
     activityLog.innerHTML = "";
 
-    events.forEach(function(event) {
+    listEvents.forEach(function(event) {
 
         const listItem = document.createElement("li");
 
@@ -340,7 +344,8 @@ function renderActivityLog() {
 
         listItem.appendChild(description);
 
-        if (!event.voided) {
+        // Only show editing controls when editing is permitted
+        if (!event.voided && allowEditing) {
 
             const editButton = document.createElement("button");
 
@@ -351,7 +356,6 @@ function renderActivityLog() {
 
             listItem.appendChild(editButton);
 
-
             const voidButton = document.createElement("button");
 
             voidButton.textContent = "Void";
@@ -360,18 +364,23 @@ function renderActivityLog() {
             };
 
             listItem.appendChild(voidButton);
-
         }
 
         activityLog.appendChild(listItem);
 
     });
 
-    updateRoomState();
-    updateStatistics();
-    saveData();
+    // Only update the live room controls when displaying
+    // the actual current list
+    if (listEvents === events) {
+        updateRoomState();
+        saveData();
+    }
+
+    updateStatistics(listEvents);
 
 }
+
 
 
 // EDIT AN EVENT
@@ -607,11 +616,12 @@ function addAuditEntry(action, details, reason) {
 
 // DISPLAY CORRECTION HISTORY
 
-function renderAuditLog() {
+
+function renderAuditLog(entries = auditEntries, shouldSave = true) {
 
     auditLog.innerHTML = "";
 
-    auditEntries.forEach(function(entry) {
+    entries.forEach(function(entry) {
 
         const listItem = document.createElement("li");
 
@@ -626,8 +636,13 @@ function renderAuditLog() {
         auditLog.appendChild(listItem);
 
     });
-  saveData();
+
+    if (shouldSave) {
+        saveData();
+    }
+
 }
+
 
 
 // ======================================
@@ -677,9 +692,9 @@ function calculateAverage(total, count) {
 
 // Main statistics calculator
 
-function updateStatistics() {
+function updateStatistics(listEvents = events) {
 
-    const validEvents = events
+    const validEvents = listEvents
         .filter(function(event) {
             return !event.voided;
         })
@@ -899,7 +914,15 @@ function updateStatistics() {
 
 setInterval(function() {
 
-    updateStatistics();
+    const selectedList = allLists.find(function(list) {
+        return list.id === viewingListId;
+    });
+
+    if (selectedList) {
+        updateStatistics(selectedList.events);
+    } else {
+        updateStatistics();
+    }
 
 }, 1000);
 
@@ -1081,6 +1104,61 @@ function updateRoomState() {
 
 }
 
+function showList(listId) {
+
+    const selectedList = allLists.find(function(list) {
+        return list.id === listId;
+    });
+
+    if (!selectedList) return;
+
+    viewingListId = selectedList.id;
+
+    const isCurrentList = selectedList.id === currentListId;
+
+    // Display the selected list's activity
+    renderActivityLog(
+        selectedList.events,
+        isCurrentList && !selectedList.completed
+    );
+
+    // Display its correction history
+    renderAuditLog(selectedList.auditEntries, false);
+
+    // Show the return button only when viewing an older list
+    returnToCurrentListButton.hidden = isCurrentList;
+
+    if (isCurrentList) {
+
+        updateRoomState();
+
+    } else {
+
+        // Disable operational controls while viewing history
+        roomStatus.textContent = "Viewing a saved list";
+
+        startListButton.disabled = true;
+        endListButton.disabled = true;
+
+        roomReadyButton.disabled = true;
+        patientEntersButton.disabled = true;
+        patientLeavesButton.disabled = true;
+
+    }
+
+}
+
+
+// Return to the current list
+
+returnToCurrentListButton.addEventListener("click", function() {
+
+    if (!currentListId) return;
+
+    showList(currentListId);
+
+});
+
 
 // ================================
 // DAILY LIST HISTORY
@@ -1154,9 +1232,20 @@ function renderDailyLists() {
         card.appendChild(heading);
         card.appendChild(status);
         card.appendChild(times);
-        card.appendChild(patientDisplay);
+      card.appendChild(patientDisplay);
 
-        listHistoryDisplay.appendChild(card);
+// View Activity button
+const viewButton = document.createElement("button");
+
+viewButton.textContent = "View Activity";
+
+viewButton.onclick = function() {
+    showList(list.id);
+};
+
+card.appendChild(viewButton);
+
+listHistoryDisplay.appendChild(card);
 
     });
 
@@ -1168,8 +1257,28 @@ function renderDailyLists() {
 
 loadData();
 
+viewingListId = currentListId;
+
 renderDailyLists();
 
-renderActivityLog();
+const initialList = allLists.find(function(list) {
+    return list.id === viewingListId;
+});
 
-renderAuditLog();
+if (initialList) {
+
+    renderActivityLog(
+        initialList.events,
+        !initialList.completed
+    );
+
+    renderAuditLog(initialList.auditEntries, false);
+
+} else {
+
+    renderActivityLog();
+    renderAuditLog();
+
+}
+
+returnToCurrentListButton.hidden = true;
