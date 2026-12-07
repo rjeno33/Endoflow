@@ -106,7 +106,13 @@ function loadData() {
 
         // Convert saved timestamps back into Date objects
         allLists.forEach(function(list) {
+         
+             list.startedAt = new Date(list.startedAt);
 
+           if (list.endedAt) {
+           list.endedAt = new Date(list.endedAt);
+            }
+         
             list.events = list.events || [];
             list.auditEntries = list.auditEntries || [];
 
@@ -142,37 +148,40 @@ function loadData() {
 
 
 
+
 // ================================
 // START NEW LIST
 // ================================
 
 startListButton.addEventListener("click", function () {
 
-    sessionActive = true;
+    // Create a brand-new list
+    const newList = {
+        id: Date.now() + Math.random(),
+        startedAt: new Date(),
+        endedAt: null,
+        completed: false,
+        events: [],
+        auditEntries: []
+    };
 
-    sessionStartTime = new Date();
+    // Make this the current list
+    allLists.push(newList);
+    currentListId = newList.id;
+
+    // Reset the activity for this list
+    events = newList.events;
+    auditEntries = newList.auditEntries;
 
     patientCount = 0;
+    patientInRoom = false;
 
-    patientCountDisplay.textContent = patientCount;
-
-    roomStatus.textContent = "List started - Room not ready";
-
-    startListButton.disabled = true;
-    endListButton.disabled = false;
-
-    roomReadyButton.disabled = false;
-
-    patientEntersButton.disabled = true;
-    patientLeavesButton.disabled = true;
-
-    events = [];
-auditEntries = [];
-
-activityLog.innerHTML = "";
-auditLog.innerHTML = "";
-    
+    // Record the first event
     addActivity("List started");
+
+    // Refresh the display
+    renderAuditLog();
+    renderDailyLists();
 
 });
 
@@ -241,6 +250,7 @@ patientLeavesButton.addEventListener("click", function () {
 });
 
 
+
 // ================================
 // END LIST
 // ================================
@@ -249,20 +259,25 @@ endListButton.addEventListener("click", function () {
 
     if (!sessionActive || patientInRoom) return;
 
-    sessionActive = false;
-
-    roomStatus.textContent = "List completed";
-
-    startListButton.disabled = false;
-    endListButton.disabled = true;
-
-    roomReadyButton.disabled = true;
-    patientEntersButton.disabled = true;
-    patientLeavesButton.disabled = true;
-
+    // Record the final event
     addActivity("List ended");
 
+    // Mark the current list as completed
+    const currentList = allLists.find(function(list) {
+        return list.id === currentListId;
+    });
+
+    if (currentList) {
+        currentList.completed = true;
+        currentList.endedAt = new Date();
+    }
+
+    // Save and refresh
+    saveData();
+    renderDailyLists();
+
 });
+
 
 
 
@@ -354,6 +369,7 @@ function renderActivityLog() {
 
     updateRoomState();
     updateStatistics();
+    saveData();
 
 }
 
@@ -610,8 +626,7 @@ function renderAuditLog() {
         auditLog.appendChild(listItem);
 
     });
-    updateRoomState();
-updateStatistics();
+  saveData();
 }
 
 
@@ -1067,3 +1082,94 @@ function updateRoomState() {
 }
 
 
+// ================================
+// DAILY LIST HISTORY
+// ================================
+
+function renderDailyLists() {
+
+    listHistoryDisplay.innerHTML = "";
+
+    const today = new Date().toDateString();
+
+    dailyDateDisplay.textContent =
+        new Date().toLocaleDateString("en-GB", {
+            weekday: "long",
+            day: "numeric",
+            month: "long",
+            year: "numeric"
+        });
+
+    const todaysLists = allLists.filter(function(list) {
+        return new Date(list.startedAt).toDateString() === today;
+    });
+
+    if (todaysLists.length === 0) {
+        listHistoryDisplay.textContent =
+            "No lists recorded today.";
+        return;
+    }
+
+    todaysLists.forEach(function(list, index) {
+
+        const card = document.createElement("div");
+
+        card.className = "listCard";
+
+        const validEvents = list.events.filter(function(event) {
+            return !event.voided;
+        });
+
+        const patients = validEvents.filter(function(event) {
+            return event.description === "Patient leaves";
+        }).length;
+
+        const startTime = new Date(list.startedAt)
+            .toLocaleTimeString("en-GB", {
+                hour: "2-digit",
+                minute: "2-digit"
+            });
+
+        const endTime = list.endedAt
+            ? new Date(list.endedAt).toLocaleTimeString("en-GB", {
+                hour: "2-digit",
+                minute: "2-digit"
+            })
+            : "Ongoing";
+
+        const heading = document.createElement("h4");
+        heading.textContent = "List " + (index + 1);
+
+        const status = document.createElement("p");
+        status.textContent = list.completed
+            ? "Completed"
+            : "In progress";
+
+        const times = document.createElement("p");
+        times.textContent = startTime + " – " + endTime;
+
+        const patientDisplay = document.createElement("p");
+        patientDisplay.textContent = patients + " patients";
+
+        card.appendChild(heading);
+        card.appendChild(status);
+        card.appendChild(times);
+        card.appendChild(patientDisplay);
+
+        listHistoryDisplay.appendChild(card);
+
+    });
+
+}
+
+// ================================
+// INITIALISE ENDOFLOW
+// ================================
+
+loadData();
+
+renderDailyLists();
+
+renderActivityLog();
+
+renderAuditLog();
