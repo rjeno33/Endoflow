@@ -1,1 +1,65 @@
 
+body {
+    font-family: Arial, sans-serif;
+    margin: 0;
+    background: #f2f5f8;
+    color: #333;
+}
+
+header {
+    background: #17324d;
+    color: white;
+    padding: 25px;
+    text-align: center;
+}
+
+header h1 {
+    margin: 0;
+}
+
+main {
+    max-width: 900px;
+    margin: 30px auto;
+    padding: 20px;
+}
+
+section {
+    background: white;
+    padding: 20px;
+    margin-bottom: 20px;
+    border-radius: 10px;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+}
+
+h2 {
+    color: #17324d;
+}
+
+button {
+    padding: 12px 20px;
+    margin: 5px;
+    border: none;
+    border-radius: 6px;
+    background: #41B6E6;
+    color: white;
+    font-size: 15px;
+    cursor: pointer;
+}
+
+button:disabled {
+    background: #bbb;
+    cursor: not-allowed;
+}
+
+#roomStatus {
+    font-size: 22px;
+    font-weight: bold;
+    margin: 15px 0;
+    color: #17324d;
+}
+
+#activityLog li {
+    padding: 8px;
+    border-bottom: 1px solid #eee;
+}
+
