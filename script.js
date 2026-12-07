@@ -46,6 +46,15 @@ const addEventButton = document.getElementById("addEventButton");
 const auditLog = document.getElementById("auditLog");
 
 
+const occupiedTimeDisplay = document.getElementById("occupiedTime");
+const averageProcedureDisplay = document.getElementById("averageProcedure");
+const averageTurnaroundDisplay = document.getElementById("averageTurnaround");
+const averageWaitingDisplay = document.getElementById("averageWaiting");
+const downtimeDisplay = document.getElementById("downtime");
+const utilisationDisplay = document.getElementById("utilisation");
+
+
+
 // ================================
 // START NEW LIST
 // ================================
@@ -511,7 +520,282 @@ function renderAuditLog() {
         auditLog.appendChild(listItem);
 
     });
+    updateStatistics();
+}
+
+
+// ======================================
+// ENDOFLOW TIMING ENGINE
+// ======================================
+
+
+// Format milliseconds into HH:MM:SS
+
+function formatDuration(milliseconds) {
+
+    const totalSeconds = Math.floor(
+        Math.max(0, milliseconds) / 1000
+    );
+
+    const hours = Math.floor(totalSeconds / 3600);
+
+    const minutes = Math.floor(
+        (totalSeconds % 3600) / 60
+    );
+
+    const seconds = totalSeconds % 60;
+
+    return [
+        hours,
+        minutes,
+        seconds
+    ].map(function(value) {
+
+        return String(value).padStart(2, "0");
+
+    }).join(":");
 
 }
+
+
+// Calculate averages
+
+function calculateAverage(total, count) {
+
+    if (count === 0) return 0;
+
+    return total / count;
+
+}
+
+
+// Main statistics calculator
+
+function updateStatistics() {
+
+    const validEvents = events
+        .filter(function(event) {
+            return !event.voided;
+        })
+        .sort(function(a, b) {
+            return a.timestamp - b.timestamp;
+        });
+
+
+    let startTime = null;
+    let endTime = null;
+
+    let patientEntry = null;
+    let roomReadyTime = null;
+    let lastPatientLeave = null;
+
+    let patientTotal = 0;
+
+    let occupiedTotal = 0;
+
+    let procedureTotal = 0;
+    let procedureCount = 0;
+
+    let turnaroundTotal = 0;
+    let turnaroundCount = 0;
+
+    let waitingTotal = 0;
+    let waitingCount = 0;
+
+
+    // Read events in chronological order
+
+    validEvents.forEach(function(event) {
+
+        const time = event.timestamp.getTime();
+
+
+        if (event.description === "List started") {
+
+            startTime = time;
+
+            endTime = null;
+
+        }
+
+
+        else if (event.description === "Room ready") {
+
+            // Calculate turnaround
+
+            if (
+                lastPatientLeave !== null &&
+                time >= lastPatientLeave
+            ) {
+
+                turnaroundTotal +=
+                    time - lastPatientLeave;
+
+                turnaroundCount++;
+
+                lastPatientLeave = null;
+
+            }
+
+            roomReadyTime = time;
+
+        }
+
+
+        else if (event.description === "Patient enters") {
+
+            if (patientEntry !== null) return;
+
+            // Calculate waiting time
+
+            if (
+                roomReadyTime !== null &&
+                time >= roomReadyTime
+            ) {
+
+                waitingTotal += time - roomReadyTime;
+
+                waitingCount++;
+
+                roomReadyTime = null;
+
+            }
+
+            patientEntry = time;
+
+        }
+
+
+        else if (event.description === "Patient leaves") {
+
+            if (
+                patientEntry !== null &&
+                time >= patientEntry
+            ) {
+
+                const duration = time - patientEntry;
+
+                procedureTotal += duration;
+
+                occupiedTotal += duration;
+
+                procedureCount++;
+
+                patientTotal++;
+
+                lastPatientLeave = time;
+
+                patientEntry = null;
+
+            }
+
+        }
+
+
+        else if (event.description === "List ended") {
+
+            endTime = time;
+
+        }
+
+    });
+
+
+    // Calculate session duration
+
+    let sessionDuration = 0;
+
+    if (startTime !== null) {
+
+        const finishTime = endTime !== null
+            ? endTime
+            : Date.now();
+
+        sessionDuration = Math.max(
+            0,
+            finishTime - startTime
+        );
+
+    }
+
+
+    // Include an ongoing procedure in occupied time
+
+    if (patientEntry !== null) {
+
+        occupiedTotal += Math.max(
+            0,
+            Date.now() - patientEntry
+        );
+
+    }
+
+
+    // Calculate downtime
+
+    const downtimeTotal = Math.max(
+        0,
+        sessionDuration - occupiedTotal
+    );
+
+
+    // Calculate utilisation
+
+    const utilisation = sessionDuration > 0
+        ? (occupiedTotal / sessionDuration) * 100
+        : 0;
+
+
+    // Display results
+
+    patientCountDisplay.textContent = patientTotal;
+
+    sessionDurationDisplay.textContent =
+        formatDuration(sessionDuration);
+
+    occupiedTimeDisplay.textContent =
+        formatDuration(occupiedTotal);
+
+    averageProcedureDisplay.textContent =
+        formatDuration(
+            calculateAverage(
+                procedureTotal,
+                procedureCount
+            )
+        );
+
+    averageTurnaroundDisplay.textContent =
+        formatDuration(
+            calculateAverage(
+                turnaroundTotal,
+                turnaroundCount
+            )
+        );
+
+    averageWaitingDisplay.textContent =
+        formatDuration(
+            calculateAverage(
+                waitingTotal,
+                waitingCount
+            )
+        );
+
+    downtimeDisplay.textContent =
+        formatDuration(downtimeTotal);
+
+    utilisationDisplay.textContent =
+        utilisation.toFixed(1) + "%";
+
+}
+
+
+// Refresh statistics every second
+
+setInterval(function() {
+
+    updateStatistics();
+
+}, 1000);
+
 
 
