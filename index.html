@@ -1,1 +1,86 @@
 
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Endoflow - Room 1</title>
+
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+    <header>
+        <h1>Endoflow</h1>
+        <p>Making every minute count.</p>
+    </header>
+
+    <main>
+
+        <h2>Room 1</h2>
+
+        <section id="sessionSection">
+
+            <h3>List Management</h3>
+
+            <button id="startListButton">
+                Start New List
+            </button>
+
+            <button id="endListButton" disabled>
+                End List
+            </button>
+
+        </section>
+
+        <section id="roomSection">
+
+            <h3>Room Activity</h3>
+
+            <div id="roomStatus">
+                Awaiting session
+            </div>
+
+            <button id="roomReadyButton" disabled>
+                Room Ready
+            </button>
+
+            <button id="patientEntersButton" disabled>
+                Patient Enters
+            </button>
+
+            <button id="patientLeavesButton" disabled>
+                Patient Leaves
+            </button>
+
+        </section>
+
+        <section id="statisticsSection">
+
+            <h3>Session Statistics</h3>
+
+            <p>Patients completed: <span id="patientCount">0</span></p>
+
+            <p>Session duration: <span id="sessionDuration">00:00:00</span></p>
+
+        </section>
+
+        <section id="activitySection">
+
+            <h3>Activity History</h3>
+
+            <ul id="activityLog"></ul>
+
+        </section>
+
+    </main>
+
+    <script src="script.js"></script>
+
+</body>
+
+</html>
