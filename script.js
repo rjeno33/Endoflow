@@ -265,6 +265,9 @@ function renderActivityLog() {
 
     });
 
+    updateRoomState();
+    updateStatistics();
+
 }
 
 
