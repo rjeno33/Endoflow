@@ -520,7 +520,8 @@ function renderAuditLog() {
         auditLog.appendChild(listItem);
 
     });
-    updateStatistics();
+    updateRoomState();
+updateStatistics();
 }
 
 
@@ -797,5 +798,182 @@ setInterval(function() {
 
 }, 1000);
 
+
+// ======================================
+// ROOM STATE MANAGEMENT
+// ======================================
+
+function updateRoomState() {
+
+    const validEvents = events
+        .filter(function(event) {
+            return !event.voided;
+        })
+        .sort(function(a, b) {
+            return a.timestamp - b.timestamp;
+        });
+
+    let state = "inactive";
+    let error = null;
+
+    validEvents.forEach(function(event) {
+
+        if (error) return;
+
+        switch (event.description) {
+
+            case "List started":
+
+                if (state !== "inactive") {
+                    error = "List started in an invalid state.";
+                } else {
+                    state = "needsReady";
+                }
+
+                break;
+
+
+            case "Room ready":
+
+                if (
+                    state !== "needsReady"
+                ) {
+                    error = "Room Ready recorded when the room was not awaiting preparation.";
+                } else {
+                    state = "ready";
+                }
+
+                break;
+
+
+            case "Patient enters":
+
+                if (state !== "ready") {
+                    error = "Patient entered when the room was not ready.";
+                } else {
+                    state = "occupied";
+                }
+
+                break;
+
+
+            case "Patient leaves":
+
+                if (state !== "occupied") {
+                    error = "Patient left when no patient was recorded in the room.";
+                } else {
+                    state = "needsReady";
+                }
+
+                break;
+
+
+            case "List ended":
+
+                if (
+                    state !== "needsReady" &&
+                    state !== "ready"
+                ) {
+                    error = "List ended in an invalid state.";
+                } else {
+                    state = "inactive";
+                }
+
+                break;
+
+        }
+
+    });
+
+
+    // Reconstruct the room's current status
+
+    sessionActive = state !== "inactive";
+    patientInRoom = state === "occupied";
+
+
+    // Invalid event sequence
+
+    if (error) {
+
+        roomStatus.textContent =
+            "EVENT ERROR - PLEASE CORRECT ACTIVITY LOG";
+
+        startListButton.disabled = true;
+        endListButton.disabled = true;
+
+        roomReadyButton.disabled = true;
+        patientEntersButton.disabled = true;
+        patientLeavesButton.disabled = true;
+
+        return;
+
+    }
+
+
+    // Update status and buttons
+
+    switch (state) {
+
+        case "inactive":
+
+            roomStatus.textContent = "Awaiting session";
+
+            startListButton.disabled = false;
+            endListButton.disabled = true;
+
+            roomReadyButton.disabled = true;
+            patientEntersButton.disabled = true;
+            patientLeavesButton.disabled = true;
+
+            break;
+
+
+        case "needsReady":
+
+            roomStatus.textContent =
+                "Room not ready - Preparation required";
+
+            startListButton.disabled = true;
+            endListButton.disabled = false;
+
+            roomReadyButton.disabled = false;
+            patientEntersButton.disabled = true;
+            patientLeavesButton.disabled = true;
+
+            break;
+
+
+        case "ready":
+
+            roomStatus.textContent =
+                "Room ready - Awaiting patient";
+
+            startListButton.disabled = true;
+            endListButton.disabled = false;
+
+            roomReadyButton.disabled = true;
+            patientEntersButton.disabled = false;
+            patientLeavesButton.disabled = true;
+
+            break;
+
+
+        case "occupied":
+
+            roomStatus.textContent = "Patient in room";
+
+            startListButton.disabled = true;
+            endListButton.disabled = true;
+
+            roomReadyButton.disabled = true;
+            patientEntersButton.disabled = true;
+            patientLeavesButton.disabled = false;
+
+            break;
+
+    }
+
+}
 
 
