@@ -16,12 +16,19 @@ let patientEntryTime = null;
 
 let patientCount = 0;
 
-// ================================
-// EVENT AND AUDIT STORAGE
-// ================================
+
+ // ================================
+ // EVENT, AUDIT AND DAILY STORAGE
+ // ================================
 
 let events = [];
 let auditEntries = [];
+
+// All lists recorded in this room
+let allLists = [];
+
+// ID of the list currently being used
+let currentListId = null;
 
 
 // ================================
@@ -52,6 +59,86 @@ const averageTurnaroundDisplay = document.getElementById("averageTurnaround");
 const averageWaitingDisplay = document.getElementById("averageWaiting");
 const downtimeDisplay = document.getElementById("downtime");
 const utilisationDisplay = document.getElementById("utilisation");
+const dailyDateDisplay = document.getElementById("dailyDate");
+const listHistoryDisplay = document.getElementById("listHistory");
+
+
+ // ================================
+ // LOCAL STORAGE FUNCTIONS
+ // ================================
+
+function saveData() {
+
+    // Update the current list with the latest activity
+    const currentList = allLists.find(function(list) {
+        return list.id === currentListId;
+    });
+
+    if (currentList) {
+        currentList.events = events;
+        currentList.auditEntries = auditEntries;
+    }
+
+    const data = {
+        allLists: allLists,
+        currentListId: currentListId
+    };
+
+    localStorage.setItem("endoflowRoom1", JSON.stringify(data));
+
+}
+
+
+// LOAD SAVED DATA
+
+function loadData() {
+
+    const savedData = localStorage.getItem("endoflowRoom1");
+
+    if (!savedData) return;
+
+    try {
+
+        const data = JSON.parse(savedData);
+
+        allLists = data.allLists || [];
+        currentListId = data.currentListId || null;
+
+        // Convert saved timestamps back into Date objects
+        allLists.forEach(function(list) {
+
+            list.events = list.events || [];
+            list.auditEntries = list.auditEntries || [];
+
+            list.events.forEach(function(event) {
+                event.timestamp = new Date(event.timestamp);
+            });
+
+            list.auditEntries.forEach(function(entry) {
+                entry.timestamp = new Date(entry.timestamp);
+            });
+
+        });
+
+        // Restore the current list
+        const currentList = allLists.find(function(list) {
+            return list.id === currentListId;
+        });
+
+        if (currentList) {
+            events = currentList.events;
+            auditEntries = currentList.auditEntries;
+        }
+
+    } catch (error) {
+
+        console.error("Unable to load Endoflow data:", error);
+
+        alert("There was a problem loading saved data.");
+
+    }
+
+}
 
 
 
