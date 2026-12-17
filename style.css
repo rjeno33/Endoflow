@@ -1,49 +1,168 @@
 
+/* ================================
+   GENERAL PAGE
+================================ */
+
+* {
+    box-sizing: border-box;
+}
+
+html,
+body {
+    margin: 0;
+    height: 100%;
+    overflow: hidden;
+}
+
 body {
     font-family: Arial, sans-serif;
-    margin: 0;
     background: #f2f5f8;
     color: #333;
 }
 
+
+/* ================================
+   HEADER
+================================ */
+
 header {
+    height: 75px;
     background: #17324d;
     color: white;
-    padding: 25px;
-    text-align: center;
+    padding: 10px 25px;
+
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
 }
 
 header h1 {
     margin: 0;
+    font-size: 26px;
 }
 
-main {
-    max-width: 900px;
-    margin: 30px auto;
-    padding: 20px;
+header p {
+    margin: 3px 0 0;
+    font-size: 13px;
+    color: #cbd9e5;
 }
+
+.headerRoom {
+    font-size: 15px;
+    font-weight: bold;
+    background: #28516f;
+    padding: 10px 18px;
+    border-radius: 6px;
+}
+
+
+/* ================================
+   MAIN DASHBOARD GRID
+================================ */
+
+main {
+    height: calc(100vh - 75px);
+    padding: 12px 18px;
+
+    display: grid;
+
+    grid-template-columns: 1fr 1.4fr;
+
+    grid-template-rows:
+        28px
+        minmax(105px, auto)
+        minmax(170px, auto)
+        minmax(0, 1fr);
+
+    grid-template-areas:
+        "title title"
+        "session daily"
+        "room statistics"
+        "activity activity";
+
+    gap: 10px;
+
+    overflow: hidden;
+}
+
+main > h2 {
+    grid-area: title;
+    margin: 0;
+    color: #17324d;
+    font-size: 19px;
+}
+
+
+/* ================================
+   SECTIONS
+================================ */
 
 section {
     background: white;
-    padding: 20px;
-    margin-bottom: 20px;
-    border-radius: 10px;
-    box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+    padding: 12px;
+    border-radius: 9px;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.07);
+
+    min-width: 0;
+    min-height: 0;
+    overflow: hidden;
 }
 
-h2 {
+section h3 {
+    margin: 0 0 10px;
     color: #17324d;
+    font-size: 15px;
 }
+
+
+/* SECTION POSITIONS */
+
+#sessionSection {
+    grid-area: session;
+}
+
+#dailyListsSection {
+    grid-area: daily;
+}
+
+#roomSection {
+    grid-area: room;
+}
+
+#statisticsSection {
+    grid-area: statistics;
+}
+
+#activitySection {
+    grid-area: activity;
+
+    display: flex;
+    flex-direction: column;
+}
+
+
+/* ================================
+   BUTTONS
+================================ */
 
 button {
-    padding: 12px 20px;
-    margin: 5px;
+    padding: 9px 13px;
+    margin: 3px;
+
     border: none;
     border-radius: 6px;
+
     background: #41B6E6;
     color: white;
-    font-size: 15px;
+
+    font-size: 13px;
+    font-weight: bold;
+
     cursor: pointer;
+}
+
+button:hover:not(:disabled) {
+    background: #279bcf;
 }
 
 button:disabled {
@@ -51,15 +170,223 @@ button:disabled {
     cursor: not-allowed;
 }
 
+button[hidden] {
+    display: none !important;
+}
+
+.buttonGroup {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+}
+
+
+/* ================================
+   ROOM STATUS
+================================ */
+
 #roomStatus {
-    font-size: 22px;
+    font-size: 19px;
     font-weight: bold;
-    margin: 15px 0;
+    margin: 8px 0;
     color: #17324d;
 }
 
-#activityLog li {
-    padding: 8px;
-    border-bottom: 1px solid #eee;
+
+/* ================================
+   DAILY LISTS
+================================ */
+
+#dailyDate {
+    font-size: 12px;
+    color: #666;
+    margin: 0 0 6px;
 }
 
+#listHistory {
+    display: flex;
+    gap: 8px;
+    overflow-x: auto;
+    overflow-y: hidden;
+    padding-bottom: 5px;
+}
+
+.listCard {
+    min-width: 145px;
+    max-width: 180px;
+    padding: 8px;
+    background: #f2f5f8;
+    border-radius: 6px;
+    font-size: 12px;
+}
+
+.listCard h4 {
+    margin: 0 0 5px;
+    color: #17324d;
+}
+
+.listCard p {
+    margin: 3px 0;
+}
+
+.listCard button {
+    font-size: 11px;
+    padding: 6px 8px;
+}
+
+
+/* ================================
+   STATISTICS
+================================ */
+
+.statGrid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 7px;
+}
+
+.statCard {
+    background: #f2f5f8;
+    padding: 8px 5px;
+    border-radius: 6px;
+    text-align: center;
+    min-width: 0;
+}
+
+.statCard h4 {
+    font-size: 10px;
+    margin: 0 0 5px;
+    color: #555;
+}
+
+.statCard p {
+    font-size: 16px;
+    font-weight: bold;
+    margin: 0;
+    color: #17324d;
+    overflow-wrap: anywhere;
+}
+
+
+/* ================================
+   ACTIVITY HISTORY
+================================ */
+
+.activityHeader {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.activityHeader h3 {
+    margin: 0;
+}
+
+.activityHeader button {
+    font-size: 11px;
+    padding: 7px 10px;
+}
+
+.activityPanels {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+
+    flex: 1;
+    min-height: 0;
+    margin-top: 8px;
+}
+
+.activityPanel {
+    background: #f7f9fb;
+    border: 1px solid #e5e9ed;
+    border-radius: 7px;
+    padding: 8px;
+
+    min-width: 0;
+    min-height: 0;
+
+    display: flex;
+    flex-direction: column;
+}
+
+.activityPanel h4 {
+    margin: 0 0 6px;
+    color: #17324d;
+    font-size: 12px;
+}
+
+#activityLog,
+#auditLog {
+    margin: 0;
+    padding: 0 5px 0 22px;
+
+    overflow-y: auto;
+    flex: 1;
+    min-height: 0;
+
+    font-size: 11px;
+}
+
+#activityLog li,
+#auditLog li {
+    padding: 5px;
+    border-bottom: 1px solid #e5e9ed;
+    overflow-wrap: anywhere;
+}
+
+#activityLog button {
+    font-size: 10px;
+    padding: 4px 7px;
+}
+
+
+/* ================================
+   SMALLER SCREENS
+================================ */
+
+@media (max-width: 850px) {
+
+    html,
+    body {
+        height: auto;
+        overflow: auto;
+    }
+
+    main {
+        height: auto;
+        overflow: visible;
+
+        display: grid;
+        grid-template-columns: 1fr;
+
+        grid-template-rows: auto;
+
+        grid-template-areas:
+            "title"
+            "session"
+            "daily"
+            "room"
+            "statistics"
+            "activity";
+    }
+
+    .activityPanels {
+        grid-template-columns: 1fr;
+    }
+
+    .activityPanel {
+        min-height: 180px;
+    }
+
+    #activitySection {
+        overflow: visible;
+    }
+
+    .statGrid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+}
