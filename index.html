@@ -1,5 +1,4 @@
 
-
 <!DOCTYPE html>
 <html lang="en">
 
@@ -15,27 +14,35 @@
 <body>
 
     <header>
-        <h1>Endoflow</h1>
-        <p>Making every minute count.</p>
+        <div>
+            <h1>Endoflow</h1>
+            <p>Making every minute count.</p>
+        </div>
+        <div class="headerRoom">ROOM 1</div>
     </header>
 
     <main>
 
-        <h2>Room 1</h2>
+        <h2>Room Dashboard</h2>
+
+        <!-- LIST CONTROLS -->
 
         <section id="sessionSection">
 
             <h3>List Management</h3>
 
-            <button id="startListButton">
-                Start New List
-            </button>
+            <div class="buttonGroup">
+                <button id="startListButton">
+                    Start New List
+                </button>
 
-            <button id="endListButton" disabled>
-                End List
-            </button>
+                <button id="endListButton" disabled>
+                    End List
+                </button>
+            </div>
 
-                </section>
+        </section>
+
 
         <!-- DAILY LIST HISTORY -->
 
@@ -51,6 +58,9 @@
 
         </section>
 
+
+        <!-- ROOM ACTIVITY -->
+
         <section id="roomSection">
 
             <h3>Room Activity</h3>
@@ -59,93 +69,111 @@
                 Awaiting session
             </div>
 
-            <button id="roomReadyButton" disabled>
-                Room Ready
-            </button>
+            <div class="buttonGroup">
+                <button id="roomReadyButton" disabled>
+                    Room Ready
+                </button>
 
-            <button id="patientEntersButton" disabled>
-                Patient Enters
-            </button>
+                <button id="patientEntersButton" disabled>
+                    Patient Enters
+                </button>
 
-            <button id="patientLeavesButton" disabled>
-                Patient Leaves
-            </button>
+                <button id="patientLeavesButton" disabled>
+                    Patient Leaves
+                </button>
+            </div>
 
         </section>
 
 
-<section id="statisticsSection">
+        <!-- SESSION STATISTICS -->
 
-    <h3>Session Statistics</h3>
+        <section id="statisticsSection">
 
-    <div class="statGrid">
+            <h3>Session Statistics</h3>
 
-        <div class="statCard">
-            <h4>Patients Completed</h4>
-            <p id="patientCount">0</p>
-        </div>
+            <div class="statGrid">
 
-        <div class="statCard">
-            <h4>Session Duration</h4>
-            <p id="sessionDuration">00:00:00</p>
-        </div>
+                <div class="statCard">
+                    <h4>Patients Completed</h4>
+                    <p id="patientCount">0</p>
+                </div>
 
-        <div class="statCard">
-            <h4>Total Occupied Time</h4>
-            <p id="occupiedTime">00:00:00</p>
-        </div>
+                <div class="statCard">
+                    <h4>Session Duration</h4>
+                    <p id="sessionDuration">00:00:00</p>
+                </div>
 
-        <div class="statCard">
-            <h4>Average Procedure</h4>
-            <p id="averageProcedure">00:00:00</p>
-        </div>
+                <div class="statCard">
+                    <h4>Total Occupied Time</h4>
+                    <p id="occupiedTime">00:00:00</p>
+                </div>
 
-        <div class="statCard">
-            <h4>Average Turnaround</h4>
-            <p id="averageTurnaround">00:00:00</p>
-        </div>
+                <div class="statCard">
+                    <h4>Average Procedure</h4>
+                    <p id="averageProcedure">00:00:00</p>
+                </div>
 
-        <div class="statCard">
-            <h4>Average Waiting</h4>
-            <p id="averageWaiting">00:00:00</p>
-        </div>
+                <div class="statCard">
+                    <h4>Average Turnaround</h4>
+                    <p id="averageTurnaround">00:00:00</p>
+                </div>
 
-        <div class="statCard">
-            <h4>Total Downtime</h4>
-            <p id="downtime">00:00:00</p>
-        </div>
+                <div class="statCard">
+                    <h4>Average Waiting</h4>
+                    <p id="averageWaiting">00:00:00</p>
+                </div>
 
-        <div class="statCard">
-            <h4>Room Utilisation</h4>
-            <p id="utilisation">0%</p>
-        </div>
+                <div class="statCard">
+                    <h4>Total Downtime</h4>
+                    <p id="downtime">00:00:00</p>
+                </div>
 
-    </div>
+                <div class="statCard">
+                    <h4>Room Utilisation</h4>
+                    <p id="utilisation">0%</p>
+                </div>
 
-</section>
+            </div>
+
+        </section>
 
 
+        <!-- ACTIVITY AND CORRECTION HISTORY -->
 
-<section id="activitySection">
+        <section id="activitySection">
 
-    <h3>Activity History</h3>
-    
-<button id="returnToCurrentListButton" hidden>
-    Return to Current List
-</button>
-    
-    <button id="addEventButton">
-        + Add Missing Event
-    </button>
+            <div class="activityHeader">
 
-    <ul id="activityLog"></ul>
+                <h3>Activity & Records</h3>
 
-    <h3>Correction History</h3>
+                <div>
+                    <button id="returnToCurrentListButton" hidden>
+                        Return to Current List
+                    </button>
 
-    <ul id="auditLog"></ul>
+                    <button id="addEventButton">
+                        + Add Missing Event
+                    </button>
+                </div>
 
-</section>
+            </div>
 
+            <div class="activityPanels">
+
+                <div class="activityPanel">
+                    <h4>Activity History</h4>
+                    <ul id="activityLog"></ul>
+                </div>
+
+                <div class="activityPanel">
+                    <h4>Correction History</h4>
+                    <ul id="auditLog"></ul>
+                </div>
+
+            </div>
+
+        </section>
 
     </main>
 
