@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#07111f">
+  <title>Endoflow | Command Centre</title>
+  <link rel="stylesheet" href="command-centre.css">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-mark">E</div>
+        <div><strong>ENDOFLOW</strong><span>OPERATIONS NETWORK</span></div>
+      </div>
+      <div class="side-label">COMMAND</div>
+      <a class="nav-item active" href="command-centre.html"><span>▦</span> Command centre</a>
+      <a class="nav-item" href="#rooms"><span>▤</span> Room overview</a>
+      <a class="nav-item" href="#activity"><span>≋</span> Activity feed</a>
+      <div class="side-label lower">SYSTEM</div>
+      <div class="system-card"><span class="pulse"></span><div><b>LOCAL DEMO MODE</b><small>Shared data not connected</small></div></div>
+      <div class="sidebar-foot">ENDOFLOW CONTROL<br><span>MAKING EVERY MINUTE COUNT</span></div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div class="top-left"><div class="eyebrow">ENDOSCOPY SERVICES / OPERATIONS</div><h1>Command centre</h1></div>
+        <div class="top-right"><div class="live-chip"><i></i> SIMULATION</div><div class="clock" id="clock">--:--:--</div></div>
+      </header>
+
+      <section class="welcome-row">
+        <div><div class="eyebrow">UNIT STATUS // <span id="todayLabel">TODAY</span></div><h2>Good afternoon, commander.</h2><p>All rooms. One view. Every minute accounted for.</p></div>
+        <div class="shift-tag"><span class="shift-dot"></span> DAY OPERATIONS <b>●</b></div>
+      </section>
+
+      <section class="metrics-grid">
+        <article class="metric-card"><div class="metric-head">ROOMS OPERATIONAL <span>◈</span></div><div class="metric-value" id="operationalCount">3<span>/4</span></div><div class="metric-foot"><i class="green-text">●</i> <span id="operationalText">3 rooms active</span></div></article>
+        <article class="metric-card"><div class="metric-head">PATIENTS PROCESSED <span>⌁</span></div><div class="metric-value" id="patientTotal">18</div><div class="metric-foot">Across all rooms today</div></article>
+        <article class="metric-card"><div class="metric-head">UNIT UTILISATION <span>◷</span></div><div class="metric-value" id="unitUtilisation">74<span>%</span></div><div class="metric-foot"><div class="mini-track"><i style="width:74%"></i></div> Occupied time / session time</div></article>
+        <article class="metric-card"><div class="metric-head">TOTAL DOWNTIME <span>◌</span></div><div class="metric-value" id="totalDowntime">01:42</div><div class="metric-foot">Combined room downtime</div></article>
+      </section>
+
+      <section class="section-heading" id="rooms"><div><div class="eyebrow">LIVE MONITORING</div><h2>Room network</h2></div><div class="section-meta"><span class="legend green"></span> Active <span class="legend amber"></span> Ready <span class="legend muted"></span> Inactive</div></section>
+
+      <section class="rooms-grid">
+        <article class="room-card active-room" data-room="1">
+          <div class="room-top"><div><div class="room-kicker">ENDOSCOPY SUITE</div><h3>Room 01</h3></div><span class="status-pill active"><i></i> PATIENT IN ROOM</span></div>
+          <div class="room-middle"><div class="patient-number">06</div><div class="patient-caption">PATIENTS TODAY</div><div class="current-state"><span class="state-light green"></span><div><b>Procedure in progress</b><small>Patient entered <span class="entry-time">14:22</span></small></div></div></div>
+          <div class="room-stats"><div><small>SESSION TIME</small><b>04:18</b></div><div><small>OCCUPIED</small><b>03:26</b></div><div><small>UTILISATION</small><b>82%</b></div></div>
+          <div class="room-bottom"><span class="room-note">List running</span><a href="room1.html">OPEN ROOM <span>↗</span></a></div>
+        </article>
+        <article class="room-card active-room" data-room="2">
+          <div class="room-top"><div><div class="room-kicker">ENDOSCOPY SUITE</div><h3>Room 02</h3></div><span class="status-pill ready"><i></i> ROOM READY</span></div>
+          <div class="room-middle"><div class="patient-number">05</div><div class="patient-caption">PATIENTS TODAY</div><div class="current-state"><span class="state-light amber"></span><div><b>Awaiting next patient</b><small>Room ready <span>14:31</span></small></div></div></div>
+          <div class="room-stats"><div><small>SESSION TIME</small><b>04:05</b></div><div><small>OCCUPIED</small><b>02:58</b></div><div><small>UTILISATION</small><b>73%</b></div></div>
+          <div class="room-bottom"><span class="room-note">List running</span><a href="room2.html">OPEN ROOM <span>↗</span></a></div>
+        </article>
+        <article class="room-card active-room" data-room="3">
+          <div class="room-top"><div><div class="room-kicker">ENDOSCOPY SUITE</div><h3>Room 03</h3></div><span class="status-pill active"><i></i> PATIENT IN ROOM</span></div>
+          <div class="room-middle"><div class="patient-number">07</div><div class="patient-caption">PATIENTS TODAY</div><div class="current-state"><span class="state-light green"></span><div><b>Procedure in progress</b><small>Patient entered <span>14:27</span></small></div></div></div>
+          <div class="room-stats"><div><small>SESSION TIME</small><b>04:22</b></div><div><small>OCCUPIED</small><b>03:11</b></div><div><small>UTILISATION</small><b>76%</b></div></div>
+          <div class="room-bottom"><span class="room-note">List running</span><a href="room3.html">OPEN ROOM <span>↗</span></a></div>
+        </article>
+        <article class="room-card inactive-room" data-room="4">
+          <div class="room-top"><div><div class="room-kicker">ENDOSCOPY SUITE</div><h3>Room 04</h3></div><span class="status-pill inactive"><i></i> NOT STARTED</span></div>
+          <div class="room-middle"><div class="patient-number">00</div><div class="patient-caption">PATIENTS TODAY</div><div class="current-state"><span class="state-light muted"></span><div><b>No active list</b><small>Awaiting list start</small></div></div></div>
+          <div class="room-stats"><div><small>SESSION TIME</small><b>--:--</b></div><div><small>OCCUPIED</small><b>--:--</b></div><div><small>UTILISATION</small><b>--</b></div></div>
+          <div class="room-bottom"><span class="room-note">Offline / not started</span><a href="room4.html">OPEN ROOM <span>↗</span></a></div>
+        </article>
+      </section>
+
+      <section class="lower-grid">
+        <article class="panel performance-panel">
+          <div class="panel-heading"><div><div class="eyebrow">UNIT-WIDE SNAPSHOT</div><h2>Operational performance</h2></div><span class="panel-icon">◫</span></div>
+          <div class="performance-row"><div><span class="perf-label">Average procedure time</span><b>00:34</b></div><div class="bar"><i style="width:68%"></i></div></div>
+          <div class="performance-row"><div><span class="perf-label">Average turnaround</span><b>00:12</b></div><div class="bar"><i style="width:40%"></i></div></div>
+          <div class="performance-row"><div><span class="perf-label">Average waiting time</span><b>00:08</b></div><div class="bar"><i style="width:27%"></i></div></div>
+          <div class="performance-foot"><span>DEMO FIGURES ONLY</span><span>LIVE CALCULATIONS PENDING</span></div>
+        </article>
+        <article class="panel activity-panel" id="activity">
+          <div class="panel-heading"><div><div class="eyebrow">LIVE EVENT STREAM</div><h2>Operations feed</h2></div><span class="feed-status"><i></i> SIMULATED</span></div>
+          <div class="feed-list" id="feedList">
+            <div class="feed-item"><span class="feed-dot green"></span><time>14:31</time><div><b>Room 02 ready</b><small>Room 02 · Ready for next patient</small></div></div>
+            <div class="feed-item"><span class="feed-dot blue"></span><time>14:27</time><div><b>Patient entered</b><small>Room 03 · Procedure started</small></div></div>
+            <div class="feed-item"><span class="feed-dot blue"></span><time>14:22</time><div><b>Patient entered</b><small>Room 01 · Procedure started</small></div></div>
+            <div class="feed-item"><span class="feed-dot amber"></span><time>14:18</time><div><b>Patient left</b><small>Room 02 · Turnaround completed</small></div></div>
+          </div>
+        </article>
+      </section>
+      <footer>ENDOFLOW COMMAND CENTRE <span>CONTROL THE FLOW. MAKE EVERY MINUTE COUNT.</span><span class="demo-warning">DEMO DATA — NOT CONNECTED TO LIVE ROOMS</span></footer>
+    </main>
+  </div>
+  <script src="command-centre.js"></script>
+</body>
+</html>
