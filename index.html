@@ -11,40 +11,30 @@
     <link rel="stylesheet" href="style.css">
 </head>
 
-<body>
+<body data-room-id="1">
 
     <header>
         <div>
             <h1>Endoflow</h1>
             <p>Making every minute count.</p>
         </div>
-        <div class="headerRoom">ROOM 1</div>
+        <div class="headerRoom" id="roomLabel">ROOM 1</div>
     </header>
 
     <main>
 
         <h2>Room Dashboard</h2>
 
-        <!-- LIST CONTROLS -->
-
         <section id="sessionSection">
 
             <h3>List Management</h3>
 
             <div class="buttonGroup">
-                <button id="startListButton">
-                    Start New List
-                </button>
-
-                <button id="endListButton" disabled>
-                    End List
-                </button>
+                <button id="startListButton">Start New List</button>
+                <button id="endListButton" disabled>End List</button>
             </div>
 
         </section>
-
-
-        <!-- DAILY LIST HISTORY -->
 
         <section id="dailyListsSection">
 
@@ -58,35 +48,19 @@
 
         </section>
 
-
-        <!-- ROOM ACTIVITY -->
-
         <section id="roomSection">
 
             <h3>Room Activity</h3>
 
-            <div id="roomStatus">
-                Awaiting session
-            </div>
+            <div id="roomStatus">Awaiting session</div>
 
             <div class="buttonGroup">
-                <button id="roomReadyButton" disabled>
-                    Room Ready
-                </button>
-
-                <button id="patientEntersButton" disabled>
-                    Patient Enters
-                </button>
-
-                <button id="patientLeavesButton" disabled>
-                    Patient Leaves
-                </button>
+                <button id="roomReadyButton" disabled>Room Ready</button>
+                <button id="patientEntersButton" disabled>Patient Enters</button>
+                <button id="patientLeavesButton" disabled>Patient Leaves</button>
             </div>
 
         </section>
-
-
-        <!-- SESSION STATISTICS -->
 
         <section id="statisticsSection">
 
@@ -138,9 +112,6 @@
 
         </section>
 
-
-        <!-- ACTIVITY AND CORRECTION HISTORY -->
-
         <section id="activitySection">
 
             <div class="activityHeader">
@@ -180,5 +151,4 @@
     <script src="script.js"></script>
 
 </body>
-
 </html>
