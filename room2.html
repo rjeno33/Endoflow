@@ -1,0 +1,154 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Endoflow - Room 2</title>
+
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body data-room-id="2">
+
+    <header>
+        <div>
+            <h1>Endoflow</h1>
+            <p>Making every minute count.</p>
+        </div>
+        <div class="headerRoom" id="roomLabel">ROOM 1</div>
+    </header>
+
+    <main>
+
+        <h2>Room Dashboard</h2>
+
+        <section id="sessionSection">
+
+            <h3>List Management</h3>
+
+            <div class="buttonGroup">
+                <button id="startListButton">Start New List</button>
+                <button id="endListButton" disabled>End List</button>
+            </div>
+
+        </section>
+
+        <section id="dailyListsSection">
+
+            <h3>Today's Lists</h3>
+
+            <p id="dailyDate"></p>
+
+            <div id="listHistory">
+                <p>No lists recorded today.</p>
+            </div>
+
+        </section>
+
+        <section id="roomSection">
+
+            <h3>Room Activity</h3>
+
+            <div id="roomStatus">Awaiting session</div>
+
+            <div class="buttonGroup">
+                <button id="roomReadyButton" disabled>Room Ready</button>
+                <button id="patientEntersButton" disabled>Patient Enters</button>
+                <button id="patientLeavesButton" disabled>Patient Leaves</button>
+            </div>
+
+        </section>
+
+        <section id="statisticsSection">
+
+            <h3>Session Statistics</h3>
+
+            <div class="statGrid">
+
+                <div class="statCard">
+                    <h4>Patients Completed</h4>
+                    <p id="patientCount">0</p>
+                </div>
+
+                <div class="statCard">
+                    <h4>Session Duration</h4>
+                    <p id="sessionDuration">00:00:00</p>
+                </div>
+
+                <div class="statCard">
+                    <h4>Total Occupied Time</h4>
+                    <p id="occupiedTime">00:00:00</p>
+                </div>
+
+                <div class="statCard">
+                    <h4>Average Procedure</h4>
+                    <p id="averageProcedure">00:00:00</p>
+                </div>
+
+                <div class="statCard">
+                    <h4>Average Turnaround</h4>
+                    <p id="averageTurnaround">00:00:00</p>
+                </div>
+
+                <div class="statCard">
+                    <h4>Average Waiting</h4>
+                    <p id="averageWaiting">00:00:00</p>
+                </div>
+
+                <div class="statCard">
+                    <h4>Total Downtime</h4>
+                    <p id="downtime">00:00:00</p>
+                </div>
+
+                <div class="statCard">
+                    <h4>Room Utilisation</h4>
+                    <p id="utilisation">0%</p>
+                </div>
+
+            </div>
+
+        </section>
+
+        <section id="activitySection">
+
+            <div class="activityHeader">
+
+                <h3>Activity & Records</h3>
+
+                <div>
+                    <button id="returnToCurrentListButton" hidden>
+                        Return to Current List
+                    </button>
+
+                    <button id="addEventButton">
+                        + Add Missing Event
+                    </button>
+                </div>
+
+            </div>
+
+            <div class="activityPanels">
+
+                <div class="activityPanel">
+                    <h4>Activity History</h4>
+                    <ul id="activityLog"></ul>
+                </div>
+
+                <div class="activityPanel">
+                    <h4>Correction History</h4>
+                    <ul id="auditLog"></ul>
+                </div>
+
+            </div>
+
+        </section>
+
+    </main>
+
+    <script src="script.js"></script>
+
+</body>
+</html>
