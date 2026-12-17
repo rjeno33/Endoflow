@@ -16,6 +16,22 @@ let patientEntryTime = null;
 
 let patientCount = 0;
 
+// ================================
+// ROOM CONFIGURATION
+// ================================
+
+const roomId = document.body.dataset.roomId || "1";
+
+const roomStorageKey = "endoflowRoom" + roomId;
+
+document.title = "Endoflow - Room " + roomId;
+
+const roomLabel = document.getElementById("roomLabel");
+
+if (roomLabel) {
+    roomLabel.textContent = "ROOM " + roomId;
+}
+
 
  // ================================
  // EVENT, AUDIT AND DAILY STORAGE
@@ -85,7 +101,7 @@ function saveData() {
         currentListId: currentListId
     };
 
-    localStorage.setItem("endoflowRoom1", JSON.stringify(data));
+    localStorage.setItem(roomStorageKey, JSON.stringify(data));
 
 }
 
@@ -94,7 +110,7 @@ function saveData() {
 
 function loadData() {
 
-    const savedData = localStorage.getItem("endoflowRoom1");
+    const savedData = localStorage.getItem(roomStorageKey);
 
     if (!savedData) return;
 
