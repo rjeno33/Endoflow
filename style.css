@@ -68,11 +68,12 @@ main {
 
     grid-template-columns: 1fr 1.4fr;
 
-    grid-template-rows:
-        28px
-        minmax(105px, auto)
-        minmax(170px, auto)
-        minmax(0, 1fr);
+grid-template-rows:
+    26px
+    100px
+    125px
+    145px
+    minmax(170px, 1fr);
 
     grid-template-areas:
         "title title"
@@ -186,9 +187,9 @@ button[hidden] {
 ================================ */
 
 #roomStatus {
-    font-size: 19px;
+    font-size: 18px;
     font-weight: bold;
-    margin: 8px 0;
+    margin: 5px 0;
     color: #17324d;
 }
 
