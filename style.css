@@ -1,7 +1,7 @@
 
-/* ================================
+/* =====================================
    GENERAL PAGE
-================================ */
+===================================== */
 
 * {
     box-sizing: border-box;
@@ -10,20 +10,21 @@
 html,
 body {
     margin: 0;
+    width: 100%;
     height: 100%;
-    overflow: hidden;
 }
 
 body {
     font-family: Arial, sans-serif;
     background: #f2f5f8;
     color: #333;
+    overflow: hidden;
 }
 
 
-/* ================================
+/* =====================================
    HEADER
-================================ */
+===================================== */
 
 header {
     height: 75px;
@@ -56,9 +57,9 @@ header p {
 }
 
 
-/* ================================
-   MAIN DASHBOARD GRID
-================================ */
+/* =====================================
+   MAIN DASHBOARD
+===================================== */
 
 main {
     height: calc(100vh - 75px);
@@ -66,14 +67,13 @@ main {
 
     display: grid;
 
-    grid-template-columns: 1fr 1.4fr;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr);
 
-grid-template-rows:
-    26px
-    100px
-    125px
-    145px
-    minmax(170px, 1fr);
+    grid-template-rows:
+        28px
+        minmax(100px, 0.8fr)
+        minmax(165px, 1.2fr)
+        minmax(180px, 1.5fr);
 
     grid-template-areas:
         "title title"
@@ -94,15 +94,15 @@ main > h2 {
 }
 
 
-/* ================================
-   SECTIONS
-================================ */
+/* =====================================
+   GENERAL SECTIONS
+===================================== */
 
 section {
     background: white;
     padding: 12px;
     border-radius: 9px;
-    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.07);
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
 
     min-width: 0;
     min-height: 0;
@@ -116,7 +116,9 @@ section h3 {
 }
 
 
-/* SECTION POSITIONS */
+/* =====================================
+   SECTION POSITIONS
+===================================== */
 
 #sessionSection {
     grid-area: session;
@@ -142,9 +144,9 @@ section h3 {
 }
 
 
-/* ================================
+/* =====================================
    BUTTONS
-================================ */
+===================================== */
 
 button {
     padding: 9px 13px;
@@ -182,9 +184,9 @@ button[hidden] {
 }
 
 
-/* ================================
+/* =====================================
    ROOM STATUS
-================================ */
+===================================== */
 
 #roomStatus {
     font-size: 18px;
@@ -194,9 +196,9 @@ button[hidden] {
 }
 
 
-/* ================================
+/* =====================================
    DAILY LISTS
-================================ */
+===================================== */
 
 #dailyDate {
     font-size: 12px;
@@ -207,8 +209,11 @@ button[hidden] {
 #listHistory {
     display: flex;
     gap: 8px;
+
     overflow-x: auto;
-    overflow-y: hidden;
+    overflow-y: auto;
+
+    max-height: 100px;
     padding-bottom: 5px;
 }
 
@@ -216,8 +221,10 @@ button[hidden] {
     min-width: 145px;
     max-width: 180px;
     padding: 8px;
+
     background: #f2f5f8;
     border-radius: 6px;
+
     font-size: 12px;
 }
 
@@ -236,32 +243,33 @@ button[hidden] {
 }
 
 
-/* ================================
+/* =====================================
    STATISTICS
-================================ */
+===================================== */
 
 .statGrid {
     display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 7px;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 8px;
 }
 
 .statCard {
     background: #f2f5f8;
-    padding: 8px 5px;
+    padding: 10px 5px;
     border-radius: 6px;
+
     text-align: center;
     min-width: 0;
 }
 
 .statCard h4 {
-    font-size: 10px;
-    margin: 0 0 5px;
+    font-size: 11px;
+    margin: 0 0 7px;
     color: #555;
 }
 
 .statCard p {
-    font-size: 16px;
+    font-size: 17px;
     font-weight: bold;
     margin: 0;
     color: #17324d;
@@ -269,9 +277,9 @@ button[hidden] {
 }
 
 
-/* ================================
+/* =====================================
    ACTIVITY HISTORY
-================================ */
+===================================== */
 
 .activityHeader {
     display: flex;
@@ -292,7 +300,7 @@ button[hidden] {
 
 .activityPanels {
     display: grid;
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     gap: 12px;
 
     flex: 1;
@@ -307,7 +315,7 @@ button[hidden] {
     padding: 8px;
 
     min-width: 0;
-    min-height: 105px;
+    min-height: 0;
 
     display: flex;
     flex-direction: column;
@@ -325,9 +333,10 @@ button[hidden] {
     padding: 0 5px 0 22px;
 
     overflow-y: auto;
+    overflow-x: hidden;
+
     flex: 1;
-   min-height: 75px;
-   
+    min-height: 0;
 
     font-size: 11px;
 }
@@ -345,25 +354,99 @@ button[hidden] {
 }
 
 
-/* ================================
-   SMALLER SCREENS
-================================ */
+/* =====================================
+   SHORTER DESKTOP MONITORS
+===================================== */
+
+@media (max-height: 700px) and (min-width: 851px) {
+
+    header {
+        height: 65px;
+    }
+
+    main {
+        height: calc(100vh - 65px);
+        padding: 8px 14px;
+        gap: 8px;
+
+        grid-template-rows:
+            25px
+            minmax(90px, 0.7fr)
+            minmax(145px, 1.1fr)
+            minmax(160px, 1.5fr);
+    }
+
+    .statCard {
+        padding: 7px 4px;
+    }
+
+    .statCard h4 {
+        font-size: 10px;
+        margin-bottom: 4px;
+    }
+
+    .statCard p {
+        font-size: 15px;
+    }
+
+    section {
+        padding: 9px;
+    }
+
+}
+
+
+/* =====================================
+   NARROWER DESKTOP SCREENS
+===================================== */
+
+@media (min-width: 851px) and (max-width: 1100px) {
+
+    main {
+        grid-template-columns: 0.9fr 1.1fr;
+    }
+
+    .statGrid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .statCard {
+        padding: 7px 4px;
+    }
+
+    .statCard h4 {
+        font-size: 10px;
+    }
+
+    .statCard p {
+        font-size: 15px;
+    }
+
+}
+
+
+/* =====================================
+   TABLETS AND SMALL SCREENS
+===================================== */
 
 @media (max-width: 850px) {
 
-    html,
     body {
-        height: auto;
         overflow: auto;
+    }
+
+    header {
+        height: 75px;
     }
 
     main {
         height: auto;
+        min-height: calc(100vh - 75px);
+
         overflow: visible;
 
         display: grid;
-        grid-template-columns: 1fr;
-
+        grid-template-columns: minmax(0, 1fr);
         grid-template-rows: auto;
 
         grid-template-areas:
@@ -375,20 +458,20 @@ button[hidden] {
             "activity";
     }
 
+    #activitySection {
+        overflow: visible;
+    }
+
     .activityPanels {
         grid-template-columns: 1fr;
     }
 
     .activityPanel {
-        min-height: 180px;
-    }
-
-    #activitySection {
-        overflow: visible;
+        min-height: 160px;
     }
 
     .statGrid {
-        grid-template-columns: repeat(2, 1fr);
+        grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 
 }
