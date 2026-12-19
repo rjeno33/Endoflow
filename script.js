@@ -77,6 +77,7 @@ const downtimeDisplay = document.getElementById("downtime");
 const utilisationDisplay = document.getElementById("utilisation");
 const dailyDateDisplay = document.getElementById("dailyDate");
 const listHistoryDisplay = document.getElementById("listHistory");
+const averageTimeBetweenPatientsDisplay = document.getElementById("averageTimeBetweenPatients");
 const returnToCurrentListButton = document.getElementById("returnToCurrentListButton");
 
 
@@ -661,6 +662,7 @@ function renderAuditLog(entries = auditEntries, shouldSave = true) {
 
 
 
+
 // ======================================
 // ENDOFLOW TIMING ENGINE
 // ======================================
@@ -726,6 +728,9 @@ function updateStatistics(listEvents = events) {
     let roomReadyTime = null;
     let lastPatientLeave = null;
 
+    // Separate tracking for time between patients
+    let previousPatientLeaveForGap = null;
+
     let patientTotal = 0;
 
     let occupiedTotal = 0;
@@ -738,6 +743,9 @@ function updateStatistics(listEvents = events) {
 
     let waitingTotal = 0;
     let waitingCount = 0;
+
+    let timeBetweenPatientsTotal = 0;
+    let timeBetweenPatientsCount = 0;
 
 
     // Read events in chronological order
@@ -783,6 +791,24 @@ function updateStatistics(listEvents = events) {
 
             if (patientEntry !== null) return;
 
+            // Calculate time between patients
+            // Previous patient leaves → Next patient enters
+
+            if (
+                previousPatientLeaveForGap !== null &&
+                time >= previousPatientLeaveForGap
+            ) {
+
+                timeBetweenPatientsTotal +=
+                    time - previousPatientLeaveForGap;
+
+                timeBetweenPatientsCount++;
+
+                previousPatientLeaveForGap = null;
+
+            }
+
+
             // Calculate waiting time
 
             if (
@@ -821,6 +847,8 @@ function updateStatistics(listEvents = events) {
                 patientTotal++;
 
                 lastPatientLeave = time;
+
+                previousPatientLeaveForGap = time;
 
                 patientEntry = null;
 
@@ -917,6 +945,18 @@ function updateStatistics(listEvents = events) {
             )
         );
 
+    // Display average time between patients
+
+    averageTimeBetweenPatientsDisplay.textContent =
+        timeBetweenPatientsCount > 0
+            ? formatDuration(
+                calculateAverage(
+                    timeBetweenPatientsTotal,
+                    timeBetweenPatientsCount
+                )
+            )
+            : "—";
+
     downtimeDisplay.textContent =
         formatDuration(downtimeTotal);
 
@@ -941,6 +981,7 @@ setInterval(function() {
     }
 
 }, 1000);
+
 
 
 // ======================================
