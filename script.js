@@ -308,22 +308,44 @@ addActivity("List started", serverEventId, startedAt);
 
 
 
+
 // ================================
 // ROOM READY
 // ================================
 
-roomReadyButton.addEventListener("click", function () {
+roomReadyButton.addEventListener("click", async function () {
 
     if (!sessionActive || patientInRoom) return;
 
-    roomStatus.textContent = "Room ready - Awaiting patient";
+    try {
 
-    roomReadyButton.disabled = true;
-    patientEntersButton.disabled = false;
+        const timestamp = new Date();
 
-    addActivity("Room ready");
+        // Save event to central database
+        const serverEventId = await saveEventToDatabase(
+            "Room ready",
+            timestamp
+        );
+
+        // Update room status
+        roomStatus.textContent = "Room ready - Awaiting patient";
+
+        roomReadyButton.disabled = true;
+        patientEntersButton.disabled = false;
+
+        // Record event locally
+        addActivity("Room ready", serverEventId, timestamp);
+
+    } catch (error) {
+
+        console.error("Could not save Room Ready event:", error);
+
+        alert("Could not save this event. Please try again.");
+
+    }
 
 });
+
 
 
 // ================================
