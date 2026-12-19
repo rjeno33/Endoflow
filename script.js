@@ -135,8 +135,20 @@ function loadData() {
             list.auditEntries = list.auditEntries || [];
 
             list.events.forEach(function(event) {
-                event.timestamp = new Date(event.timestamp);
-            });
+
+             event.timestamp = new Date(event.timestamp);
+
+            // Give older events an empty comments array
+            if (!event.comments) {
+            event.comments = [];
+            }
+
+    // Restore comment timestamps
+    event.comments.forEach(function(comment) {
+        comment.timestamp = new Date(comment.timestamp);
+    });
+
+});
 
             list.auditEntries.forEach(function(entry) {
                 entry.timestamp = new Date(entry.timestamp);
@@ -325,7 +337,8 @@ function addActivity(description) {
         id: Date.now() + Math.random(),
         description: description,
         timestamp: new Date(),
-        voided: false
+        voided: false,
+        comments: []
     };
 
     events.push(event);
@@ -361,26 +374,47 @@ function renderActivityLog(listEvents = events, allowEditing = true) {
 
         listItem.appendChild(description);
 
-        // Only show editing controls when editing is permitted
-        if (!event.voided && allowEditing) {
+        // Show editing controls when permitted
+        if (allowEditing) {
 
-            const editButton = document.createElement("button");
+            // COMMENT BUTTON
+            const commentButton = document.createElement("button");
 
-            editButton.textContent = "Edit";
-            editButton.onclick = function() {
-                editEvent(event.id);
+            commentButton.textContent = "Comment";
+
+            commentButton.onclick = function() {
+                addComment(event.id);
             };
 
-            listItem.appendChild(editButton);
+            listItem.appendChild(commentButton);
 
-            const voidButton = document.createElement("button");
 
-            voidButton.textContent = "Void";
-            voidButton.onclick = function() {
-                voidEvent(event.id);
-            };
+            // Edit and Void only apply to non-voided events
+            if (!event.voided) {
 
-            listItem.appendChild(voidButton);
+                const editButton = document.createElement("button");
+
+                editButton.textContent = "Edit";
+
+                editButton.onclick = function() {
+                    editEvent(event.id);
+                };
+
+                listItem.appendChild(editButton);
+
+
+                const voidButton = document.createElement("button");
+
+                voidButton.textContent = "Void";
+
+                voidButton.onclick = function() {
+                    voidEvent(event.id);
+                };
+
+                listItem.appendChild(voidButton);
+
+            }
+
         }
 
         activityLog.appendChild(listItem);
@@ -398,7 +432,46 @@ function renderActivityLog(listEvents = events, allowEditing = true) {
 
 }
 
+// ADD A COMMENT TO AN EVENT
 
+function addComment(eventId) {
+
+    const event = events.find(function(item) {
+        return item.id === eventId;
+    });
+
+    if (!event) return;
+
+    const commentText = prompt(
+        "Enter a comment for this activity:"
+    );
+
+    if (commentText === null) return;
+
+    if (!commentText.trim()) {
+        alert("Please enter a comment.");
+        return;
+    }
+
+    // Ensure comments array exists
+    if (!event.comments) {
+        event.comments = [];
+    }
+
+    // Save the comment
+    const comment = {
+        id: Date.now() + Math.random(),
+        timestamp: new Date(),
+        text: commentText.trim()
+    };
+
+    event.comments.push(comment);
+
+    // Refresh activity and correction history
+    renderActivityLog();
+    renderAuditLog();
+
+}
 
 // EDIT AN EVENT
 
@@ -567,7 +640,8 @@ addEventButton.addEventListener("click", function() {
         id: Date.now() + Math.random(),
         description: eventTypes[index],
         timestamp: timestamp,
-        voided: false
+        voided: false,
+        comments: []
     });
 
     addAuditEntry(
@@ -634,32 +708,96 @@ function addAuditEntry(action, details, reason) {
 // DISPLAY CORRECTION HISTORY
 
 
-function renderAuditLog(entries = auditEntries, shouldSave = true) {
+// DISPLAY CORRECTIONS AND COMMENTS
+
+function renderAuditLog(
+    entries = auditEntries,
+    shouldSave = true,
+    listEvents = events
+) {
 
     auditLog.innerHTML = "";
 
+    // Combine audit entries and comments into one timeline
+    const historyItems = [];
+
+    // Add corrections
     entries.forEach(function(entry) {
+
+        historyItems.push({
+            timestamp: entry.timestamp,
+            type: "audit",
+            entry: entry
+        });
+
+    });
+
+    // Add comments attached to events
+    listEvents.forEach(function(event) {
+
+        if (!event.comments) return;
+
+        event.comments.forEach(function(comment) {
+
+            historyItems.push({
+                timestamp: comment.timestamp,
+                type: "comment",
+                comment: comment,
+                event: event
+            });
+
+        });
+
+    });
+
+    // Display everything chronologically
+    historyItems.sort(function(a, b) {
+        return a.timestamp - b.timestamp;
+    });
+
+
+    historyItems.forEach(function(item) {
 
         const listItem = document.createElement("li");
 
-        const time = entry.timestamp.toLocaleTimeString("en-GB");
+        const time = item.timestamp.toLocaleTimeString("en-GB");
 
-        listItem.textContent =
-            time + " - " +
-            entry.action + " - " +
-            entry.details + " - " +
-            "Reason: " + entry.reason;
+        if (item.type === "audit") {
+
+            const entry = item.entry;
+
+            listItem.textContent =
+                time + " - " +
+                entry.action + " - " +
+                entry.details + " - " +
+                "Reason: " + entry.reason;
+
+        } else {
+
+            const comment = item.comment;
+            const event = item.event;
+
+            listItem.textContent =
+                time + " - COMMENT: " +
+                comment.text +
+                " (Regarding: " +
+                event.description +
+                " at " +
+                event.timestamp.toLocaleTimeString("en-GB") +
+                ")";
+
+        }
 
         auditLog.appendChild(listItem);
 
     });
+
 
     if (shouldSave) {
         saveData();
     }
 
 }
-
 
 
 
@@ -1180,7 +1318,11 @@ function showList(listId) {
     );
 
     // Display its correction history
-    renderAuditLog(selectedList.auditEntries, false);
+    renderAuditLog(
+    selectedList.auditEntries,
+    false,
+    selectedList.events
+);
 
     // Show the return button only when viewing an older list
     returnToCurrentListButton.hidden = isCurrentList;
@@ -1329,7 +1471,11 @@ if (initialList) {
         !initialList.completed
     );
 
-    renderAuditLog(initialList.auditEntries, false);
+    renderAuditLog(
+    initialList.auditEntries,
+    false,
+    initialList.events
+);
 
 } else {
 
