@@ -208,43 +208,73 @@ function loadData() {
 
 
 
+
 // ================================
 // START NEW LIST
 // ================================
 
-startListButton.addEventListener("click", function () {
+startListButton.addEventListener("click", async function () {
 
-    // Create a brand-new list
-    const newList = {
-        id: Date.now() + Math.random(),
-        startedAt: new Date(),
-        endedAt: null,
-        completed: false,
-        events: [],
-        auditEntries: []
-    };
+    try {
 
-    // Make this the current list
-    allLists.push(newList);
-    currentListId = newList.id;
- viewingListId = newList.id;
-returnToCurrentListButton.hidden = true;
+        // Record the actual start time
+        const startedAt = new Date();
 
-    // Reset the activity for this list
-    events = newList.events;
-    auditEntries = newList.auditEntries;
+        // Create the list in the central database
+        const databaseResponse = await apiRequest(
+            "/api/lists",
+            {
+                method: "POST",
+                body: JSON.stringify({
+                    roomId: roomId,
+                    startedAt: startedAt.toISOString()
+                })
+            }
+        );
 
-    patientCount = 0;
-    patientInRoom = false;
+        // Create the local list using the database ID
+        const newList = {
+            id: Date.now() + Math.random(),
+            serverId: databaseResponse.list.id,
+            startedAt: startedAt,
+            endedAt: null,
+            completed: false,
+            events: [],
+            auditEntries: []
+        };
 
-    // Record the first event
-    addActivity("List started");
+        // Make this the current list
+        allLists.push(newList);
+        currentListId = newList.id;
+        viewingListId = newList.id;
+        returnToCurrentListButton.hidden = true;
 
-    // Refresh the display
-    renderAuditLog();
-    renderDailyLists();
+        // Reset the activity for this list
+        events = newList.events;
+        auditEntries = newList.auditEntries;
+
+        patientCount = 0;
+        patientInRoom = false;
+
+        // Record the first event locally
+        addActivity("List started");
+
+        // Refresh the display
+        renderAuditLog();
+        renderDailyLists();
+
+        console.log("New list created in database:", databaseResponse.list);
+
+    } catch (error) {
+
+        console.error("Could not start new list:", error);
+
+        alert("Could not start the list. Please check the database connection and try again.");
+
+    }
 
 });
+
 
 
 // ================================
