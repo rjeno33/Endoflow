@@ -158,6 +158,26 @@ occupiedTime.textContent = formatDuration(
     room.occupiedTimeSeconds
 );
 
+        // Room utilisation
+
+const utilisation = card.querySelector(
+    ".room-stats div:nth-child(3) b"
+);
+
+const sessionDuration = room.sessionStartedAt
+    ? Math.max(
+        0,
+        Math.floor((Date.now() - new Date(room.sessionStartedAt).getTime()) / 1000)
+    )
+    : 0;
+
+const utilisationPercentage = sessionDuration > 0
+    ? (room.occupiedTimeSeconds / sessionDuration) * 100
+    : 0;
+
+utilisation.textContent =
+    `${utilisationPercentage.toFixed(1)}%`;
+        
         // Remove old status classes
 
         card.classList.remove(
