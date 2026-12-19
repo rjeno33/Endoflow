@@ -32,6 +32,35 @@ if (roomLabel) {
     roomLabel.textContent = "ROOM " + roomId;
 }
 
+// ================================
+// CENTRAL DATABASE CONNECTION
+// ================================
+
+const API_URL = "https://endoflow-api.coloncompanion.workers.dev";
+
+async function apiRequest(endpoint, options = {}) {
+
+    const response = await fetch(
+        `${API_URL}${endpoint}`,
+        {
+            ...options,
+            headers: {
+                "Content-Type": "application/json",
+                ...(options.headers || {})
+            }
+        }
+    );
+
+    const data = await response.json();
+
+    if (!response.ok || data.success === false) {
+        throw new Error(
+            data.error || "Endoflow database request failed"
+        );
+    }
+
+    return data;
+}
 
  // ================================
  // EVENT, AUDIT AND DAILY STORAGE
