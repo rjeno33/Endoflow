@@ -232,6 +232,32 @@ startListButton.addEventListener("click", async function () {
             }
         );
 
+        
+async function saveEventToDatabase(description, timestamp) {
+
+    const currentList = allLists.find(function(list) {
+        return list.id === currentListId;
+    });
+
+    if (!currentList || !currentList.serverId) {
+        throw new Error("No database list is currently active.");
+    }
+
+    const response = await apiRequest(
+        `/api/lists/${currentList.serverId}/events`,
+        {
+            method: "POST",
+            body: JSON.stringify({
+                description: description,
+                occurredAt: timestamp.toISOString()
+            })
+        }
+    );
+
+    return response.event.id;
+}
+
+
         // Create the local list using the database ID
         const newList = {
             id: Date.now() + Math.random(),
@@ -256,8 +282,13 @@ startListButton.addEventListener("click", async function () {
         patientCount = 0;
         patientInRoom = false;
 
-        // Record the first event locally
-        addActivity("List started");
+// Save the first event centrally and locally
+const serverEventId = await saveEventToDatabase(
+    "List started",
+    startedAt
+);
+
+addActivity("List started", serverEventId, startedAt);
 
         // Refresh the display
         renderAuditLog();
@@ -390,12 +421,14 @@ const eventTypes = [
 
 // RECORD AN EVENT
 
-function addActivity(description) {
+
+function addActivity(description, serverId = null, timestamp = new Date()) {
 
     const event = {
         id: Date.now() + Math.random(),
+        serverId: serverId,
         description: description,
-        timestamp: new Date(),
+        timestamp: timestamp,
         voided: false,
         comments: []
     };
@@ -405,6 +438,7 @@ function addActivity(description) {
     renderActivityLog();
 
 }
+
 
 
 // DISPLAY ACTIVITY LOG
