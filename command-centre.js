@@ -97,6 +97,22 @@ function formatElapsedTime(startTime) {
     ].join(":");
 }
 
+function formatDuration(seconds) {
+
+    if (seconds === null || seconds === undefined) {
+        return "--:--:--";
+    }
+
+    const hours = Math.floor(seconds / 3600);
+    const minutes = Math.floor((seconds % 3600) / 60);
+    const remainingSeconds = seconds % 60;
+
+    return [
+        String(hours).padStart(2, "0"),
+        String(minutes).padStart(2, "0"),
+        String(remainingSeconds).padStart(2, "0")
+    ].join(":");
+}
 
 // ======================================
 // UPDATE ROOM CARDS
@@ -131,6 +147,16 @@ const sessionTime = card.querySelector(
 sessionTime.textContent = room.sessionStartedAt
     ? formatElapsedTime(room.sessionStartedAt)
     : "--:--";
+
+        // Occupied time
+
+const occupiedTime = card.querySelector(
+    ".room-stats div:nth-child(2) b"
+);
+
+occupiedTime.textContent = formatDuration(
+    room.occupiedTimeSeconds
+);
 
         // Remove old status classes
 
