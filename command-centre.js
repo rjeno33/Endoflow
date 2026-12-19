@@ -69,6 +69,35 @@ async function loadCommandCentre() {
 }
 
 
+function formatElapsedTime(startTime) {
+
+    if (!startTime) return "--:--";
+
+    const start = new Date(startTime);
+
+    if (isNaN(start.getTime())) return "--:--";
+
+    const elapsedSeconds = Math.max(
+        0,
+        Math.floor((Date.now() - start.getTime()) / 1000)
+    );
+
+    const hours = Math.floor(elapsedSeconds / 3600);
+
+    const minutes = Math.floor(
+        (elapsedSeconds % 3600) / 60
+    );
+
+    const seconds = elapsedSeconds % 60;
+
+    return [
+        String(hours).padStart(2, "0"),
+        String(minutes).padStart(2, "0"),
+        String(seconds).padStart(2, "0")
+    ].join(":");
+}
+
+
 // ======================================
 // UPDATE ROOM CARDS
 // ======================================
@@ -92,6 +121,16 @@ function updateRoomCards(rooms) {
 
         patientNumber.textContent =
             String(room.patientsCompleted).padStart(2, "0");
+
+        // Live session duration
+
+const sessionTime = card.querySelector(
+    ".room-stats div:nth-child(1) b"
+);
+
+sessionTime.textContent = room.sessionStartedAt
+    ? formatElapsedTime(room.sessionStartedAt)
+    : "--:--";
 
         // Remove old status classes
 
