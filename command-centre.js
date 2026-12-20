@@ -52,9 +52,11 @@ async function loadCommandCentre() {
             throw new Error("API returned an unsuccessful response");
         }
 
-        updateRoomCards(data.rooms);
+updateRoomCards(data.rooms);
 
-        updateConnectionStatus(true);
+updatePerformance(data.performance);
+
+updateConnectionStatus(true);
 
         console.log("Endoflow data updated:", data);
 
@@ -112,6 +114,73 @@ function formatDuration(seconds) {
         String(minutes).padStart(2, "0"),
         String(remainingSeconds).padStart(2, "0")
     ].join(":");
+}
+
+
+// ======================================
+// UPDATE UNIT-WIDE PERFORMANCE
+// ======================================
+
+function updatePerformance(performance) {
+
+    if (!performance) return;
+
+    const metrics = [
+        {
+            value: performance.averageProcedureSeconds,
+            displayId: "averageProcedureTime",
+            barId: "procedureBar"
+        },
+        {
+            value: performance.averageTurnaroundSeconds,
+            displayId: "averageTurnaroundTime",
+            barId: "turnaroundBar"
+        },
+        {
+            value: performance.averageWaitingSeconds,
+            displayId: "averageWaitingTime",
+            barId: "waitingBar"
+        },
+        {
+            value: performance.averageBetweenPatientsSeconds,
+            displayId: "averageBetweenPatientsTime",
+            barId: "betweenPatientsBar"
+        }
+    ];
+
+    const validValues = metrics
+        .map(metric => metric.value)
+        .filter(value => value !== null && value !== undefined);
+
+    const longestDuration = Math.max(1, ...validValues);
+
+    metrics.forEach(metric => {
+
+        const display = document.getElementById(metric.displayId);
+        const bar = document.getElementById(metric.barId);
+
+        if (display) {
+            display.textContent = formatDuration(metric.value);
+        }
+
+        if (bar) {
+
+            const percentage =
+                metric.value === null || metric.value === undefined
+                    ? 0
+                    : (metric.value / longestDuration) * 100;
+
+            bar.style.width = `${percentage}%`;
+        }
+    });
+
+    const performanceStatus =
+        document.getElementById("performanceStatus");
+
+    if (performanceStatus) {
+        performanceStatus.textContent =
+            `${performance.procedureCount} PROCEDURES TODAY`;
+    }
 }
 
 
