@@ -182,12 +182,16 @@ const utilisation = card.querySelector(
     ".room-stats div:nth-child(3) b"
 );
 
-const sessionDuration = room.sessionStartedAt
-    ? Math.max(
-        0,
-        Math.floor((Date.now() - new Date(room.sessionStartedAt).getTime()) / 1000)
-    )
-    : 0;
+const sessionDuration = room.status === "Completed"
+    ? (room.sessionDurationSeconds || 0)
+    : room.sessionStartedAt
+        ? Math.max(
+            0,
+            Math.floor(
+                (Date.now() - new Date(room.sessionStartedAt).getTime()) / 1000
+            )
+        )
+        : 0;
 
 const utilisationPercentage = sessionDuration > 0
     ? (room.occupiedTimeSeconds / sessionDuration) * 100
