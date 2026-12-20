@@ -380,26 +380,47 @@ roomReadyButton.addEventListener("click", async function () {
 
 
 
+
 // ================================
 // PATIENT ENTERS
 // ================================
 
-patientEntersButton.addEventListener("click", function () {
+patientEntersButton.addEventListener("click", async function () {
 
     if (!sessionActive || patientInRoom) return;
 
-    patientInRoom = true;
+    try {
 
-    patientEntryTime = new Date();
+        const timestamp = new Date();
 
-    roomStatus.textContent = "Patient in room";
+        // Save event to central database
+        const serverEventId = await saveEventToDatabase(
+            "Patient enters",
+            timestamp
+        );
 
-    patientEntersButton.disabled = true;
-    patientLeavesButton.disabled = false;
+        // Update room state
+        patientInRoom = true;
+        patientEntryTime = timestamp;
 
-    addActivity("Patient enters");
+        roomStatus.textContent = "Patient in room";
+
+        patientEntersButton.disabled = true;
+        patientLeavesButton.disabled = false;
+
+        // Record event locally
+        addActivity("Patient enters", serverEventId, timestamp);
+
+    } catch (error) {
+
+        console.error("Could not save Patient Enters event:", error);
+
+        alert("Could not save this event. Please try again.");
+
+    }
 
 });
+
 
 
 // ================================
