@@ -164,18 +164,7 @@ const occupiedTime = card.querySelector(
 occupiedTime.textContent = formatDuration(
     room.occupiedTimeSeconds
 );
-
-
-        // Occupied time
-
-const occupiedTime = card.querySelector(
-    ".room-stats div:nth-child(2) b"
-);
-
-occupiedTime.textContent = formatDuration(
-    room.occupiedTimeSeconds
-);
-
+        
         // Room utilisation
 
 const utilisation = card.querySelector(
