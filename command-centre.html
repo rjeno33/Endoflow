@@ -70,25 +70,86 @@
         </article>
       </section>
 
-      <section class="lower-grid">
-        <article class="panel performance-panel">
-          <div class="panel-heading"><div><div class="eyebrow">UNIT-WIDE SNAPSHOT</div><h2>Operational performance</h2></div><span class="panel-icon">◫</span></div>
-          <div class="performance-row"><div><span class="perf-label">Average procedure time</span><b>00:34</b></div><div class="bar"><i style="width:68%"></i></div></div>
-          <div class="performance-row"><div><span class="perf-label">Average turnaround</span><b>00:12</b></div><div class="bar"><i style="width:40%"></i></div></div>
-          <div class="performance-row"><div><span class="perf-label">Average waiting time</span><b>00:08</b></div><div class="bar"><i style="width:27%"></i></div></div>
-          <div class="performance-foot"><span>DEMO FIGURES ONLY</span><span>LIVE CALCULATIONS PENDING</span></div>
-        </article>
-        <article class="panel activity-panel" id="activity">
-          <div class="panel-heading"><div><div class="eyebrow">LIVE EVENT STREAM</div><h2>Operations feed</h2></div><span class="feed-status"><i></i> SIMULATED</span></div>
-          <div class="feed-list" id="feedList">
-            <div class="feed-item"><span class="feed-dot green"></span><time>14:31</time><div><b>Room 02 ready</b><small>Room 02 · Ready for next patient</small></div></div>
-            <div class="feed-item"><span class="feed-dot blue"></span><time>14:27</time><div><b>Patient entered</b><small>Room 03 · Procedure started</small></div></div>
-            <div class="feed-item"><span class="feed-dot blue"></span><time>14:22</time><div><b>Patient entered</b><small>Room 01 · Procedure started</small></div></div>
-            <div class="feed-item"><span class="feed-dot amber"></span><time>14:18</time><div><b>Patient left</b><small>Room 02 · Turnaround completed</small></div></div>
-          </div>
-        </article>
-      </section>
-      <footer>ENDOFLOW COMMAND CENTRE <span>CONTROL THE FLOW. MAKE EVERY MINUTE COUNT.</span><span class="demo-warning">DEMO DATA — NOT CONNECTED TO LIVE ROOMS</span></footer>
+
+<section class="lower-grid">
+    <article class="panel performance-panel">
+
+        <div class="panel-heading">
+            <div>
+                <div class="eyebrow">UNIT-WIDE SNAPSHOT</div>
+                <h2>Operational performance</h2>
+            </div>
+            <span class="panel-icon">◫</span>
+        </div>
+
+        <div class="performance-row">
+            <div>
+                <span class="perf-label">Average procedure time</span>
+                <b id="averageProcedureTime">--:--</b>
+            </div>
+            <div class="bar">
+                <i id="procedureBar" style="width:0%"></i>
+            </div>
+        </div>
+
+        <div class="performance-row">
+            <div>
+                <span class="perf-label">Average turnaround</span>
+                <b id="averageTurnaroundTime">--:--</b>
+            </div>
+            <div class="bar">
+                <i id="turnaroundBar" style="width:0%"></i>
+            </div>
+        </div>
+
+        <div class="performance-row">
+            <div>
+                <span class="perf-label">Average waiting time</span>
+                <b id="averageWaitingTime">--:--</b>
+            </div>
+            <div class="bar">
+                <i id="waitingBar" style="width:0%"></i>
+            </div>
+        </div>
+
+        <div class="performance-foot">
+            <span>LIVE DATABASE</span>
+            <span id="performanceStatus">AWAITING CALCULATIONS</span>
+        </div>
+
+    </article>
+
+    <article class="panel activity-panel" id="activity">
+
+        <div class="panel-heading">
+            <div>
+                <div class="eyebrow">LIVE EVENT STREAM</div>
+                <h2>Operations feed</h2>
+            </div>
+            <span class="feed-status">
+                <i></i> LIVE
+            </span>
+        </div>
+
+        <div class="feed-list" id="feedList">
+            <div class="feed-item">
+                <span class="feed-dot amber"></span>
+                <time>--:--</time>
+                <div>
+                    <b>Connecting to Endoflow</b>
+                    <small>Waiting for room activity...</small>
+                </div>
+            </div>
+        </div>
+
+    </article>
+</section>
+
+      <footer>
+    ENDOFLOW COMMAND CENTRE
+    <span>CONTROL THE FLOW. MAKE EVERY MINUTE COUNT.</span>
+    <span class="demo-warning">LIVE DATABASE CONNECTION</span>
+</footer>
     </main>
   </div>
   <script src="command-centre.js"></script>
