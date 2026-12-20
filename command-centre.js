@@ -138,15 +138,33 @@ function updateRoomCards(rooms) {
         patientNumber.textContent =
             String(room.patientsCompleted).padStart(2, "0");
 
-        // Live session duration
+       
+// Session duration - live or completed
 
 const sessionTime = card.querySelector(
     ".room-stats div:nth-child(1) b"
 );
 
-sessionTime.textContent = room.sessionStartedAt
-    ? formatElapsedTime(room.sessionStartedAt)
-    : "--:--";
+if (room.status === "Completed") {
+    sessionTime.textContent = formatDuration(
+        room.sessionDurationSeconds
+    );
+} else {
+    sessionTime.textContent = room.sessionStartedAt
+        ? formatElapsedTime(room.sessionStartedAt)
+        : "--:--";
+}
+
+// Occupied time
+
+const occupiedTime = card.querySelector(
+    ".room-stats div:nth-child(2) b"
+);
+
+occupiedTime.textContent = formatDuration(
+    room.occupiedTimeSeconds
+);
+
 
         // Occupied time
 
