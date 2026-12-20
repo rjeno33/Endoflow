@@ -423,26 +423,47 @@ patientEntersButton.addEventListener("click", async function () {
 
 
 
+
 // ================================
 // PATIENT LEAVES
 // ================================
 
-patientLeavesButton.addEventListener("click", function () {
+patientLeavesButton.addEventListener("click", async function () {
 
     if (!sessionActive || !patientInRoom) return;
 
-    patientInRoom = false;
+    try {
 
-    patientCount++;
+        const timestamp = new Date();
 
-    patientCountDisplay.textContent = patientCount;
+        // Save event to central database
+        const serverEventId = await saveEventToDatabase(
+            "Patient leaves",
+            timestamp
+        );
 
-    roomStatus.textContent = "Patient has left - Room turnaround";
+        // Update room state
+        patientInRoom = false;
 
-    patientLeavesButton.disabled = true;
-    roomReadyButton.disabled = false;
+        patientCount++;
 
-    addActivity("Patient leaves");
+        patientCountDisplay.textContent = patientCount;
+
+        roomStatus.textContent = "Patient has left - Room turnaround";
+
+        patientLeavesButton.disabled = true;
+        roomReadyButton.disabled = false;
+
+        // Record event locally
+        addActivity("Patient leaves", serverEventId, timestamp);
+
+    } catch (error) {
+
+        console.error("Could not save Patient Leaves event:", error);
+
+        alert("Could not save this event. Please try again.");
+
+    }
 
 });
 
