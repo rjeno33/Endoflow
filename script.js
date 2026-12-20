@@ -469,32 +469,68 @@ patientLeavesButton.addEventListener("click", async function () {
 
 
 
+
 // ================================
 // END LIST
 // ================================
 
-endListButton.addEventListener("click", function () {
+endListButton.addEventListener("click", async function () {
 
     if (!sessionActive || patientInRoom) return;
 
-    // Record the final event
-    addActivity("List ended");
+    try {
 
-    // Mark the current list as completed
-    const currentList = allLists.find(function(list) {
-        return list.id === currentListId;
-    });
+        const currentList = allLists.find(function(list) {
+            return list.id === currentListId;
+        });
 
-    if (currentList) {
+        if (!currentList || !currentList.serverId) {
+            throw new Error("No active database list found.");
+        }
+
+        // Record the actual end time
+        const endedAt = new Date();
+
+        // Step 1: Save List ended event to database
+        const serverEventId = await saveEventToDatabase(
+            "List ended",
+            endedAt
+        );
+
+        // Step 2: Mark the database list as completed
+        await apiRequest(
+            `/api/lists/${currentList.serverId}`,
+            {
+                method: "PUT",
+                body: JSON.stringify({
+                    endedAt: endedAt.toISOString()
+                })
+            }
+        );
+
+        // Step 3: Record the event locally
+        addActivity("List ended", serverEventId, endedAt);
+
+        // Step 4: Mark local list as completed
         currentList.completed = true;
-        currentList.endedAt = new Date();
+        currentList.endedAt = endedAt;
+
+        // Save and refresh
+        saveData();
+        renderDailyLists();
+
+        console.log("List successfully completed in database.");
+
+    } catch (error) {
+
+        console.error("Could not end list:", error);
+
+        alert("Could not complete the list. Please check the database connection before trying again.");
+
     }
 
-    // Save and refresh
-    saveData();
-    renderDailyLists();
-
 });
+
 
 
 
