@@ -32,11 +32,15 @@ if (roomLabel) {
     roomLabel.textContent = "ROOM " + roomId;
 }
 
+
 // ================================
 // CENTRAL DATABASE CONNECTION
 // ================================
 
 const API_URL = "https://endoflow-api.coloncompanion.workers.dev";
+
+
+// GENERAL API REQUEST
 
 async function apiRequest(endpoint, options = {}) {
 
@@ -61,6 +65,34 @@ async function apiRequest(endpoint, options = {}) {
 
     return data;
 }
+
+
+// SAVE EVENT TO DATABASE
+
+async function saveEventToDatabase(description, timestamp) {
+
+    const currentList = allLists.find(function(list) {
+        return list.id === currentListId;
+    });
+
+    if (!currentList || !currentList.serverId) {
+        throw new Error("No database list is currently active.");
+    }
+
+    const response = await apiRequest(
+        `/api/lists/${currentList.serverId}/events`,
+        {
+            method: "POST",
+            body: JSON.stringify({
+                description: description,
+                occurredAt: timestamp.toISOString()
+            })
+        }
+    );
+
+    return response.event.id;
+}
+
 
  // ================================
  // EVENT, AUDIT AND DAILY STORAGE
