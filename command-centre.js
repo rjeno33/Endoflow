@@ -114,6 +114,7 @@ function formatDuration(seconds) {
     ].join(":");
 }
 
+
 // ======================================
 // UPDATE ROOM CARDS
 // ======================================
@@ -138,58 +139,104 @@ function updateRoomCards(rooms) {
         patientNumber.textContent =
             String(room.patientsCompleted).padStart(2, "0");
 
-       
-// Session duration - live or completed
 
-const sessionTime = card.querySelector(
-    ".room-stats div:nth-child(1) b"
-);
+        // ======================================
+        // SESSION DURATION - LIVE OR COMPLETED
+        // ======================================
 
-if (room.status === "Completed") {
-    sessionTime.textContent = formatDuration(
-        room.sessionDurationSeconds
-    );
-} else {
-    sessionTime.textContent = room.sessionStartedAt
-        ? formatElapsedTime(room.sessionStartedAt)
-        : "--:--";
-}
+        const sessionTime = card.querySelector(
+            ".room-stats div:nth-child(1) b"
+        );
 
-// Occupied time
+        if (room.status === "Completed") {
 
-const occupiedTime = card.querySelector(
-    ".room-stats div:nth-child(2) b"
-);
+            sessionTime.textContent = formatDuration(
+                room.sessionDurationSeconds
+            );
 
-occupiedTime.textContent = formatDuration(
-    room.occupiedTimeSeconds
-);
-        
-        // Room utilisation
+        } else {
 
-const utilisation = card.querySelector(
-    ".room-stats div:nth-child(3) b"
-);
+            sessionTime.textContent = room.sessionStartedAt
+                ? formatElapsedTime(room.sessionStartedAt)
+                : "--:--";
 
-const sessionDuration = room.status === "Completed"
-    ? (room.sessionDurationSeconds || 0)
-    : room.sessionStartedAt
-        ? Math.max(
-            0,
-            Math.floor(
-                (Date.now() - new Date(room.sessionStartedAt).getTime()) / 1000
-            )
-        )
-        : 0;
+        }
 
-const utilisationPercentage = sessionDuration > 0
-    ? (room.occupiedTimeSeconds / sessionDuration) * 100
-    : 0;
 
-utilisation.textContent =
-    `${utilisationPercentage.toFixed(1)}%`;
-        
-        // Remove old status classes
+        // ======================================
+        // OCCUPIED TIME - CORRECTED LIVE CLOCK
+        // ======================================
+
+        const occupiedTime = card.querySelector(
+            ".room-stats div:nth-child(2) b"
+        );
+
+        // Start with completed procedure time from database
+
+        let displayedOccupiedSeconds =
+            Number(room.completedOccupiedTimeSeconds ?? room.occupiedTimeSeconds) || 0;
+
+        // If a patient is currently in the room,
+        // calculate their elapsed time using this browser's clock.
+
+        if (room.status === "In procedure" && room.patientEnteredAt) {
+
+            const patientEntryTimestamp = new Date(
+                room.patientEnteredAt
+            ).getTime();
+
+            if (Number.isFinite(patientEntryTimestamp)) {
+
+                const currentPatientElapsedSeconds = Math.max(
+                    0,
+                    Math.floor(
+                        (Date.now() - patientEntryTimestamp) / 1000
+                    )
+                );
+
+                displayedOccupiedSeconds =
+                    (Number(room.completedOccupiedTimeSeconds) || 0) +
+                    currentPatientElapsedSeconds;
+
+            }
+
+        }
+
+        occupiedTime.textContent = formatDuration(
+            displayedOccupiedSeconds
+        );
+
+
+        // ======================================
+        // ROOM UTILISATION
+        // ======================================
+
+        const utilisation = card.querySelector(
+            ".room-stats div:nth-child(3) b"
+        );
+
+        const sessionDuration = room.status === "Completed"
+            ? (room.sessionDurationSeconds || 0)
+            : room.sessionStartedAt
+                ? Math.max(
+                    0,
+                    Math.floor(
+                        (Date.now() - new Date(room.sessionStartedAt).getTime()) / 1000
+                    )
+                )
+                : 0;
+
+        const utilisationPercentage = sessionDuration > 0
+            ? (displayedOccupiedSeconds / sessionDuration) * 100
+            : 0;
+
+        utilisation.textContent =
+            `${utilisationPercentage.toFixed(1)}%`;
+
+
+        // ======================================
+        // REMOVE OLD STATUS CLASSES
+        // ======================================
 
         card.classList.remove(
             "active-room",
@@ -198,7 +245,10 @@ utilisation.textContent =
 
         statusPill.className = "status-pill";
 
-        // Determine room appearance
+
+        // ======================================
+        // DETERMINE ROOM APPEARANCE
+        // ======================================
 
         let statusClass = "inactive";
         let statusText = "NOT STARTED";
@@ -268,7 +318,10 @@ utilisation.textContent =
 
         }
 
-        // Apply status appearance
+
+        // ======================================
+        // APPLY STATUS APPEARANCE
+        // ======================================
 
         statusPill.classList.add(statusClass);
 
@@ -276,12 +329,19 @@ utilisation.textContent =
             `<i></i> ${statusText}`;
 
         if (room.status === "In procedure") {
+
             card.classList.add("active-room");
+
         } else if (room.status === "No active list") {
+
             card.classList.add("inactive-room");
+
         }
 
-        // Update room description
+
+        // ======================================
+        // UPDATE ROOM DESCRIPTION
+        // ======================================
 
         const stateLight = currentState.querySelector(".state-light");
         const stateTitle = currentState.querySelector("b");
