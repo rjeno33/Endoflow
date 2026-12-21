@@ -879,10 +879,22 @@ async function editEvent(eventId) {
 
 // ADD A MISSING EVENT
 
-addEventButton.addEventListener("click", function() {
+
+ // ADD A MISSING EVENT
+
+addEventButton.addEventListener("click", async function() {
 
     if (!sessionActive) {
         alert("Start a list before adding an event.");
+        return;
+    }
+
+    const currentList = allLists.find(function(list) {
+        return list.id === currentListId;
+    });
+
+    if (!currentList || !currentList.serverId) {
+        alert("There is no active database list.");
         return;
     }
 
@@ -939,23 +951,89 @@ addEventButton.addEventListener("click", function() {
         Number(match[3])
     );
 
-    events.push({
-        id: Date.now() + Math.random(),
-        description: eventTypes[index],
-        timestamp: timestamp,
-        voided: false,
-        comments: []
-    });
+    const description = eventTypes[index];
 
-    addAuditEntry(
-        "Added missing event",
-        eventTypes[index] + " at " + time,
-        reason
-    );
+    let serverEventId;
 
-    renderActivityLog();
+    try {
+
+        // STEP 1: Save the missing event to Cloudflare
+
+        serverEventId = await saveEventToDatabase(
+            description,
+            timestamp
+        );
+
+        // Add the event locally after database confirmation
+
+        events.push({
+            id: Date.now() + Math.random(),
+            serverId: serverEventId,
+            description: description,
+            timestamp: timestamp,
+            voided: false,
+            comments: []
+        });
+
+        renderActivityLog();
+
+        // STEP 2: Save the reason to the central audit history
+
+        const auditResponse = await apiRequest(
+            `/api/lists/${currentList.serverId}/audit`,
+            {
+                method: "POST",
+                body: JSON.stringify({
+                    action: "Added missing event",
+                    details: description + " at " + time,
+                    reason: reason.trim(),
+                    timestamp: new Date().toISOString()
+                })
+            }
+        );
+
+        // Update local audit history after database confirmation
+
+        const entry = auditResponse.auditEntry;
+
+        auditEntries.push({
+            timestamp: new Date(entry.timestamp),
+            action: entry.action,
+            details: entry.details,
+            reason: entry.reason
+        });
+
+        currentList.auditEntries = auditEntries;
+
+        renderAuditLog();
+
+        console.log("Missing event and audit entry saved centrally.");
+
+    } catch (error) {
+
+        console.error("Could not save missing event:", error);
+
+        if (serverEventId) {
+
+            // The event was saved, but its audit entry failed
+            renderActivityLog();
+
+            alert(
+                "The missing event was saved, but its audit reason could not be saved. Please report this before relying on the correction history."
+            );
+
+        } else {
+
+            alert(
+                "The missing event could not be saved to the database. Please try again."
+            );
+
+        }
+
+    }
 
 });
+
 
 
 // VOID AN EVENT
