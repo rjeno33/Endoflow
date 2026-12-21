@@ -960,13 +960,24 @@ addEventButton.addEventListener("click", function() {
 
 // VOID AN EVENT
 
-function voidEvent(eventId) {
+
+ // VOID AN EVENT
+
+async function voidEvent(eventId) {
 
     const event = events.find(function(item) {
         return item.id === eventId;
     });
 
     if (!event) return;
+
+    // A database event ID is required
+    if (!event.serverId) {
+        alert("This event has no database ID. It cannot be voided centrally.");
+        return;
+    }
+
+    if (event.voided) return;
 
     const reason = prompt(
         "Why is this event being voided?"
@@ -977,17 +988,61 @@ function voidEvent(eventId) {
         return;
     }
 
-    event.voided = true;
+    try {
 
-    addAuditEntry(
-        "Voided event",
-        event.description,
-        reason
-    );
+        // Send void request to Cloudflare
+        const response = await apiRequest(
+            `/api/events/${event.serverId}/void`,
+            {
+                method: "POST",
+                body: JSON.stringify({
+                    reason: reason.trim(),
+                    timestamp: new Date().toISOString()
+                })
+            }
+        );
 
-    renderActivityLog();
+        // Only update local record after database confirmation
+        event.voided = true;
+
+        // Refresh audit history from the database
+        const currentList = allLists.find(function(list) {
+            return list.id === currentListId;
+        });
+
+        if (currentList) {
+
+            const auditResponse = await apiRequest(
+                `/api/lists/${currentList.serverId}`
+            );
+
+            auditEntries = auditResponse.auditEntries.map(function(entry) {
+                return {
+                    timestamp: new Date(entry.timestamp),
+                    action: entry.action,
+                    details: entry.details,
+                    reason: entry.reason
+                };
+            });
+
+            currentList.auditEntries = auditEntries;
+        }
+
+        renderActivityLog();
+        renderAuditLog();
+
+        console.log("Event successfully voided in database:", response);
+
+    } catch (error) {
+
+        console.error("Could not void event:", error);
+
+        alert("Could not void the event in the database. Please try again.");
+
+    }
 
 }
+
 
 
 // RECORD CORRECTION HISTORY
