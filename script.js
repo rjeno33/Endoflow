@@ -732,7 +732,10 @@ async function addComment(eventId) {
 
 // EDIT AN EVENT
 
-function editEvent(eventId) {
+
+ // EDIT AN EVENT
+
+async function editEvent(eventId) {
 
     const event = events.find(function(item) {
         return item.id === eventId;
@@ -740,6 +743,11 @@ function editEvent(eventId) {
 
     if (!event) return;
 
+    // A database event ID is required
+    if (!event.serverId) {
+        alert("This event has no database ID. It cannot be edited centrally.");
+        return;
+    }
 
     // Select event type
 
@@ -766,7 +774,6 @@ function editEvent(eventId) {
         return;
     }
 
-
     // Correct timestamp
 
     const currentTime = event.timestamp.toLocaleTimeString("en-GB");
@@ -787,7 +794,6 @@ function editEvent(eventId) {
         return;
     }
 
-
     // Reason for correction
 
     const reason = prompt(
@@ -799,34 +805,74 @@ function editEvent(eventId) {
         return;
     }
 
+    // Prepare corrected timestamp
 
-    // Preserve original information
+    const correctedTimestamp = new Date(event.timestamp);
 
-    const originalDescription = event.description;
-    const originalTimestamp = new Date(event.timestamp);
-
-
-    // Apply correction
-
-    event.description = eventTypes[typeIndex];
-
-    event.timestamp.setHours(
+    correctedTimestamp.setHours(
         Number(timeMatch[1]),
         Number(timeMatch[2]),
         Number(timeMatch[3])
     );
 
+    const correctedDescription = eventTypes[typeIndex];
 
-    // Record audit entry
+    try {
 
-    addAuditEntry(
-        "Edited event: " + originalDescription,
-        "Changed to: " + event.description +
-        " at " + newTime,
-        reason
-    );
+        // Send correction to central database
+        const response = await apiRequest(
+            `/api/events/${event.serverId}`,
+            {
+                method: "PUT",
+                body: JSON.stringify({
+                    description: correctedDescription,
+                    occurredAt: correctedTimestamp.toISOString(),
+                    reason: reason.trim(),
+                    timestamp: new Date().toISOString()
+                })
+            }
+        );
 
-    renderActivityLog();
+        // Only update local record after database confirmation
+        event.description = response.event.description;
+        event.timestamp = new Date(response.event.occurred_at);
+
+        // Add returned audit entry locally
+        const currentList = allLists.find(function(list) {
+            return list.id === currentListId;
+        });
+
+        if (currentList && response.auditId) {
+
+            const auditResponse = await apiRequest(
+                `/api/lists/${currentList.serverId}`
+            );
+
+            // Refresh audit history from the database
+            auditEntries = auditResponse.auditEntries.map(function(entry) {
+                return {
+                    timestamp: new Date(entry.timestamp),
+                    action: entry.action,
+                    details: entry.details,
+                    reason: entry.reason
+                };
+            });
+
+            currentList.auditEntries = auditEntries;
+        }
+
+        renderActivityLog();
+        renderAuditLog();
+
+        console.log("Event successfully corrected in database.");
+
+    } catch (error) {
+
+        console.error("Could not edit event:", error);
+
+        alert("Could not save the correction to the database. Please try again.");
+
+    }
 
 }
 
