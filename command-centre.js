@@ -53,11 +53,9 @@ async function loadCommandCentre() {
         }
 
 updateRoomCards(data.rooms);
-
+updateDailyTotals(data.dailyTotals);
 updatePerformance(data.performance);
-
 updateActivityFeed(data.activityFeed);
-
 updateConnectionStatus(true);
 
         console.log("Endoflow data updated:", data);
@@ -118,6 +116,53 @@ function formatDuration(seconds) {
     ].join(":");
 }
 
+// ======================================
+// UPDATE TOP-LEVEL DAILY METRICS
+// ======================================
+
+function updateDailyTotals(dailyTotals) {
+
+    if (!dailyTotals) return;
+
+    // Rooms operational
+
+    document.getElementById("operationalCount").innerHTML =
+        `${dailyTotals.roomsOperationalCount}<span>/4</span>`;
+
+    document.getElementById("operationalText").textContent =
+        `${dailyTotals.roomsOperationalCount} rooms active`;
+
+
+    // Patients processed
+
+    document.getElementById("patientTotal").textContent =
+        dailyTotals.totalPatientsCompleted;
+
+
+    // Unit utilisation
+
+    const utilisation = Number(
+        dailyTotals.unitUtilisationPercentage
+    ) || 0;
+
+    document.getElementById("unitUtilisation").innerHTML =
+        `${utilisation.toFixed(1)}<span>%</span>`;
+
+    const utilisationBar = document.querySelector(
+        "#unitUtilisation"
+    )?.closest(".metric-card")?.querySelector(".mini-track i");
+
+    if (utilisationBar) {
+        utilisationBar.style.width =
+            `${Math.min(100, Math.max(0, utilisation))}%`;
+    }
+
+
+    // Total downtime
+
+    document.getElementById("totalDowntime").textContent =
+        formatDuration(dailyTotals.totalDowntimeSeconds);
+}
 
 // ======================================
 // UPDATE UNIT-WIDE PERFORMANCE
