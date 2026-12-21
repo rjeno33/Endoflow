@@ -56,6 +56,8 @@ updateRoomCards(data.rooms);
 
 updatePerformance(data.performance);
 
+updateActivityFeed(data.activityFeed);
+
 updateConnectionStatus(true);
 
         console.log("Endoflow data updated:", data);
@@ -181,6 +183,78 @@ function updatePerformance(performance) {
         performanceStatus.textContent =
             `${performance.procedureCount} PROCEDURES TODAY`;
     }
+}
+
+
+// ======================================
+// UPDATE LIVE OPERATIONS FEED
+// ======================================
+
+function updateActivityFeed(activityFeed) {
+
+    const feedList = document.getElementById("feedList");
+
+    if (!feedList) return;
+
+    // Clear the previous feed
+
+    feedList.innerHTML = "";
+
+    // Handle an empty feed
+
+    if (!activityFeed || activityFeed.length === 0) {
+
+        const emptyMessage = document.createElement("div");
+
+        emptyMessage.className = "feed-item";
+
+        emptyMessage.textContent =
+            "No activity recorded today.";
+
+        feedList.appendChild(emptyMessage);
+
+        return;
+    }
+
+    // Display newest events first
+
+    activityFeed.forEach(event => {
+
+        const feedItem = document.createElement("div");
+        feedItem.className = "feed-item";
+
+        const dot = document.createElement("span");
+        dot.className = "feed-dot amber";
+
+        const time = document.createElement("time");
+
+        time.textContent = new Date(
+            event.occurredAt
+        ).toLocaleTimeString("en-GB", {
+            hour: "2-digit",
+            minute: "2-digit",
+            second: "2-digit"
+        });
+
+        const details = document.createElement("div");
+
+        const eventTitle = document.createElement("b");
+        eventTitle.textContent = event.description;
+
+        const roomDescription = document.createElement("small");
+        roomDescription.textContent = event.roomName;
+
+        details.appendChild(eventTitle);
+        details.appendChild(roomDescription);
+
+        feedItem.appendChild(dot);
+        feedItem.appendChild(time);
+        feedItem.appendChild(details);
+
+        feedList.appendChild(feedItem);
+
+    });
+
 }
 
 
