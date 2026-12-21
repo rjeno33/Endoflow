@@ -659,13 +659,22 @@ function renderActivityLog(listEvents = events, allowEditing = true) {
 
 // ADD A COMMENT TO AN EVENT
 
-function addComment(eventId) {
+
+// ADD A COMMENT TO AN EVENT
+
+async function addComment(eventId) {
 
     const event = events.find(function(item) {
         return item.id === eventId;
     });
 
     if (!event) return;
+
+    // A database event ID is required
+    if (!event.serverId) {
+        alert("This event has no database ID. The comment cannot be saved centrally.");
+        return;
+    }
 
     const commentText = prompt(
         "Enter a comment for this activity:"
@@ -678,25 +687,48 @@ function addComment(eventId) {
         return;
     }
 
-    // Ensure comments array exists
-    if (!event.comments) {
-        event.comments = [];
+    const timestamp = new Date();
+
+    try {
+
+        // Save the comment to Cloudflare first
+        const response = await apiRequest(
+            `/api/events/${event.serverId}/comments`,
+            {
+                method: "POST",
+                body: JSON.stringify({
+                    text: commentText.trim(),
+                    timestamp: timestamp.toISOString()
+                })
+            }
+        );
+
+        // Only update the local record after database confirmation
+        if (!event.comments) {
+            event.comments = [];
+        }
+
+        event.comments.push({
+            id: response.comment.id,
+            timestamp: new Date(response.comment.timestamp),
+            text: response.comment.text
+        });
+
+        renderActivityLog();
+        renderAuditLog();
+
+        console.log("Comment saved centrally:", response.comment);
+
+    } catch (error) {
+
+        console.error("Could not save comment:", error);
+
+        alert("Could not save the comment to the database. Please try again.");
+
     }
 
-    // Save the comment
-    const comment = {
-        id: Date.now() + Math.random(),
-        timestamp: new Date(),
-        text: commentText.trim()
-    };
-
-    event.comments.push(comment);
-
-    // Refresh activity and correction history
-    renderActivityLog();
-    renderAuditLog();
-
 }
+
 
 // EDIT AN EVENT
 
