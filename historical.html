@@ -1,0 +1,121 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Endoflow - Historical Lists</title>
+
+    <link rel="stylesheet" href="historical.css">
+</head>
+
+<body>
+
+    <header class="archive-header">
+
+        <div class="header-brand">
+            <h1>ENDOFLOW</h1>
+            <span>HISTORICAL DATA ARCHIVE</span>
+        </div>
+
+        <a href="command-centre.html" class="back-link">
+            ← COMMAND CENTRE
+        </a>
+
+    </header>
+
+
+    <main class="archive-main">
+
+        <section class="page-heading">
+
+            <div class="eyebrow">DATA RETRIEVAL SYSTEM</div>
+
+            <h2>Historical Lists</h2>
+
+            <p>
+                Search, retrieve and inspect previous endoscopy room sessions.
+            </p>
+
+        </section>
+
+
+        <section class="search-panel">
+
+            <div class="panel-heading">
+                <div>
+                    <div class="eyebrow">DATABASE QUERY</div>
+                    <h3>Find historical lists</h3>
+                </div>
+            </div>
+
+            <div class="search-grid">
+
+                <div class="form-group">
+                    <label for="startDate">FROM DATE</label>
+                    <input type="date" id="startDate">
+                </div>
+
+                <div class="form-group">
+                    <label for="endDate">TO DATE</label>
+                    <input type="date" id="endDate">
+                </div>
+
+                <div class="form-group">
+                    <label for="roomFilter">ROOM</label>
+
+                    <select id="roomFilter">
+                        <option value="all">All rooms</option>
+                        <option value="1">Room 1</option>
+                        <option value="2">Room 2</option>
+                        <option value="3">Room 3</option>
+                        <option value="4">Room 4</option>
+                    </select>
+                </div>
+
+            </div>
+
+            <button id="searchButton">
+                SEARCH HISTORICAL LISTS
+            </button>
+
+            <div id="searchMessage"></div>
+
+        </section>
+
+
+        <section class="results-panel">
+
+            <div class="panel-heading">
+                <div>
+                    <div class="eyebrow">DATABASE RESULTS</div>
+                    <h3>Retrieved sessions</h3>
+                </div>
+
+                <span id="resultCount">0 LISTS FOUND</span>
+            </div>
+
+            <div id="resultsContainer">
+
+                <div class="empty-state">
+                    <div class="empty-icon">⌕</div>
+                    <h4>No search performed</h4>
+                    <p>
+                        Select your dates and search to retrieve historical lists.
+                    </p>
+                </div>
+
+            </div>
+
+        </section>
+
+
+    </main>
+
+
+    <script src="historical.js"></script>
+
+</body>
+</html>
