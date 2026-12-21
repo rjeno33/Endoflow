@@ -1,159 +1,121 @@
 
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-    <title>Endoflow - Room 1</title>
-
-    <link rel="stylesheet" href="style.css">
+    <title>Endoflow - Welcome</title>
+    <link rel="stylesheet" href="welcome.css">
 </head>
 
-<body data-room-id="1">
+<body>
 
-    <header>
-        <div>
-            <h1>Endoflow</h1>
-            <p>Making every minute count.</p>
-        </div>
-        <div class="headerRoom" id="roomLabel">ROOM 1</div>
-    </header>
+    <div class="welcome-shell">
 
-    <main>
-
-        <h2>Room Dashboard</h2>
-
-        <section id="sessionSection">
-
-            <h3>List Management</h3>
-
-            <div class="buttonGroup">
-                <button id="startListButton">Start New List</button>
-                <button id="endListButton" disabled>End List</button>
-            </div>
-
-        </section>
-
-        <section id="dailyListsSection">
-
-            <h3>Today's Lists</h3>
-
-            <p id="dailyDate"></p>
-
-            <div id="listHistory">
-                <p>No lists recorded today.</p>
-            </div>
-
-        </section>
-
-        <section id="roomSection">
-
-            <h3>Room Activity</h3>
-
-            <div id="roomStatus">Awaiting session</div>
-
-            <div class="buttonGroup">
-                <button id="roomReadyButton" disabled>Room Ready</button>
-                <button id="patientEntersButton" disabled>Patient Enters</button>
-                <button id="patientLeavesButton" disabled>Patient Leaves</button>
-            </div>
-
-        </section>
-
-        <section id="statisticsSection">
-
-            <h3>Session Statistics</h3>
-
-            <div class="statGrid">
-
-                <div class="statCard">
-                    <h4>Patients Completed</h4>
-                    <p id="patientCount">0</p>
-                </div>
-
-                <div class="statCard">
-                    <h4>Session Duration</h4>
-                    <p id="sessionDuration">00:00:00</p>
-                </div>
-
-                <div class="statCard">
-                    <h4>Total Occupied Time</h4>
-                    <p id="occupiedTime">00:00:00</p>
-                </div>
-
-                <div class="statCard">
-                    <h4>Average Procedure</h4>
-                    <p id="averageProcedure">00:00:00</p>
-                </div>
-
-                <div class="statCard">
-                    <h4>Average Turnaround</h4>
-                    <p id="averageTurnaround">00:00:00</p>
-                </div>
-
-                <div class="statCard">
-                    <h4>Average Waiting</h4>
-                    <p id="averageWaiting">00:00:00</p>
-                </div>
-
-                <div class="statCard">
-                    <h4>Total Downtime</h4>
-                    <p id="downtime">00:00:00</p>
-                </div>
-
-                <div class="statCard">
-                    <h4>Room Utilisation</h4>
-                    <p id="utilisation">0%</p>
-                </div>
-
-                <div class="statCard">
-    <h4>Average Time Between Patients</h4>
-    <p id="averageTimeBetweenPatients">—</p>
-</div>
-
-            </div>
-
-        </section>
-
-        <section id="activitySection">
-
-            <div class="activityHeader">
-
-                <h3>Activity & Records</h3>
-
+        <header class="welcome-header">
+            <div class="brand">
+                <div class="brand-mark">E</div>
                 <div>
-                    <button id="returnToCurrentListButton" hidden>
-                        Return to Current List
-                    </button>
-
-                    <button id="addEventButton">
-                        + Add Missing Event
-                    </button>
+                    <h1>ENDOFLOW</h1>
+                    <p>ENDOSCOPY UNIT MANAGEMENT SYSTEM</p>
                 </div>
-
             </div>
 
-            <div class="activityPanels">
-
-                <div class="activityPanel">
-                    <h4>Activity History</h4>
-                    <ul id="activityLog"></ul>
-                </div>
-
-                <div class="activityPanel">
-                    <h4>Correction History</h4>
-                    <ul id="auditLog"></ul>
-                </div>
-
+            <div class="system-status">
+                <span class="status-indicator"></span>
+                SYSTEM ONLINE
             </div>
+        </header>
 
-        </section>
+        <main>
 
-    </main>
+            <section class="welcome-intro">
+                <p class="eyebrow">UNIT OPERATIONS PLATFORM</p>
+                <h2>Welcome to <span>Endoflow.</span></h2>
+                <p>Select a department to access the system.</p>
+            </section>
 
-    <script src="script.js"></script>
+            <section class="department-section">
+                <div class="section-heading">
+                    <h3>MANAGEMENT & INTELLIGENCE</h3>
+                    <span>UNIT ADMINISTRATION</span>
+                </div>
+
+                <div class="department-grid">
+
+                    <a href="command-centre.html" class="department-card featured">
+                        <div class="card-icon">⌘</div>
+                        <div class="card-content">
+                            <h4>Command Centre</h4>
+                            <p>Live operational overview of all four endoscopy rooms.</p>
+                        </div>
+                        <span class="card-arrow">→</span>
+                    </a>
+
+                    <a href="historical.html" class="department-card">
+                        <div class="card-icon">▤</div>
+                        <div class="card-content">
+                            <h4>Historical Archive</h4>
+                            <p>Search previous lists, review activity and inspect corrections.</p>
+                        </div>
+                        <span class="card-arrow">→</span>
+                    </a>
+
+                    <a href="analytics.html" class="department-card">
+                        <div class="card-icon">◫</div>
+                        <div class="card-content">
+                            <h4>Analytics</h4>
+                            <p>Explore historical performance, utilisation and room statistics.</p>
+                        </div>
+                        <span class="card-arrow">→</span>
+                    </a>
+
+                </div>
+            </section>
+
+            <section class="rooms-section">
+                <div class="section-heading">
+                    <h3>ROOM TRACKERS</h3>
+                    <span>DIRECT ROOM ACCESS</span>
+                </div>
+
+                <div class="room-grid">
+
+                    <a href="room1.html" class="room-card">
+                        <span class="room-number">01</span>
+                        <span class="room-name">ROOM 1</span>
+                        <span class="room-arrow">↗</span>
+                    </a>
+
+                    <a href="room2.html" class="room-card">
+                        <span class="room-number">02</span>
+                        <span class="room-name">ROOM 2</span>
+                        <span class="room-arrow">↗</span>
+                    </a>
+
+                    <a href="room3.html" class="room-card">
+                        <span class="room-number">03</span>
+                        <span class="room-name">ROOM 3</span>
+                        <span class="room-arrow">↗</span>
+                    </a>
+
+                    <a href="room4.html" class="room-card">
+                        <span class="room-number">04</span>
+                        <span class="room-name">ROOM 4</span>
+                        <span class="room-arrow">↗</span>
+                    </a>
+
+                </div>
+            </section>
+
+        </main>
+
+        <footer class="welcome-footer">
+            <span>ENDOFLOW</span>
+            <span>UNIT MANAGEMENT SYSTEM</span>
+        </footer>
+
+    </div>
 
 </body>
 </html>
