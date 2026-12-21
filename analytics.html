@@ -1,0 +1,84 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Endoflow - Analytics</title>
+
+    <link rel="stylesheet" href="analytics.css">
+</head>
+
+<body>
+
+    <header class="analytics-header">
+        <div>
+            <h1>ENDOFLOW</h1>
+            <p>UNIT PERFORMANCE INTELLIGENCE</p>
+        </div>
+
+        <div class="header-right">
+            <span>ANALYTICS DIVISION</span>
+        </div>
+    </header>
+
+    <main class="analytics-container">
+
+        <section class="page-heading">
+            <div>
+                <p class="eyebrow">OPERATIONAL INTELLIGENCE</p>
+                <h2>Historical Analytics</h2>
+                <p>Analyse room performance across a selected period.</p>
+            </div>
+        </section>
+
+        <section class="filter-panel">
+            <div class="panel-heading">
+                <h3>ANALYSIS PARAMETERS</h3>
+            </div>
+
+            <div class="filter-controls">
+
+                <div class="filter-group">
+                    <label for="startDate">START DATE</label>
+                    <input type="date" id="startDate">
+                </div>
+
+                <div class="filter-group">
+                    <label for="endDate">END DATE</label>
+                    <input type="date" id="endDate">
+                </div>
+
+                <div class="filter-group">
+                    <label for="roomFilter">ROOM</label>
+                    <select id="roomFilter">
+                        <option value="all">All Rooms</option>
+                        <option value="1">Room 1</option>
+                        <option value="2">Room 2</option>
+                        <option value="3">Room 3</option>
+                        <option value="4">Room 4</option>
+                    </select>
+                </div>
+
+                <button id="runAnalysisButton">
+                    RUN ANALYSIS
+                </button>
+
+            </div>
+        </section>
+
+        <section id="analyticsResults">
+
+            <div class="empty-state">
+                <h3>AWAITING ANALYSIS</h3>
+                <p>Select a date range and run your first analysis.</p>
+            </div>
+
+        </section>
+
+    </main>
+
+    <script src="analytics.js"></script>
+
+</body>
+</html>
